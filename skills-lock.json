@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "clerk-backend-api": {
+      "commit": "0a5a49e6fe3d57c34d307a17e0f711ccd63fb409",
+      "computedHash": "9ee9a2c33cc481b01e89b1b91b4b6d210b207927353d87d6858dc96f39a23527",
+      "skillPath": "skills/clerk-backend-api/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "prisma-database-setup": {
+      "commit": "6d56d7def81044e9b02dd2eefcd1edaf833cbe6d",
+      "computedHash": "79848d903a92d69c3ee173fe26e565381b7b8a2ca66f82da156093e981087ce5",
+      "skillPath": "prisma-database-setup/SKILL.md",
+      "source": "prisma/skills",
+      "sourceType": "github"
+    },
+    "prisma-orm-setup": {
+      "commit": "6d56d7def81044e9b02dd2eefcd1edaf833cbe6d",
+      "computedHash": "04fe23d99323d5f97675b5038d7d42cec0b5d0ff5871929bd73412afb7941218",
+      "skillPath": "prisma-orm-setup/SKILL.md",
+      "source": "prisma/skills",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "ec5971151a78040215a1611fc019b62cdef9e2da",
+      "computedHash": "b4f1a766c13496140a75cae913925c22398f393cf068de5aba80c30f526ae327",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "ux-admin-portal": {
+      "commit": "42b4ee049df14e944412d9379030c15c32aa9100",
+      "computedHash": "65c76640f6f84f11a0c0b588bf0a1ac4fa14ad644a3dcddcc7e2a8b255b63a08",
+      "skillPath": "plugins/ux-expert/skills/ux-admin-portal/SKILL.md",
+      "source": "WilliamFontaine/claude-plugins-marketplace",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules
+
+# Build outputs
+.next
+out
+build
+dist
+.vercel
+.netlify
+
+# Database & local state
+dev.db
+dev.db-journal
+*.db
+*.db-sqlite
+
+# Environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Generated artifacts
+generated
+tsconfig.tsbuildinfo
+next-env.d.ts
+*.log

@@ -1,0 +1,149 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  clerkUserId        String?  @unique
+  email              String   @unique
+  fullName           String
+  avatarUrl          String?
+  passwordHash       String?
+  role               String   @default("customer")
+  preferredLocale    String   @default("en-US")
+  preferredCurrency  String   @default("USD")
+  loyaltyPoints      Int       @default(0)
+  phone              String    @default("")
+  company            String    @default("")
+  crmStage           String    @default("active")
+  crmOwner           String    @default("Elena Vance")
+  crmTags            String    @default("")
+  crmNotes           String    @default("")
+  lastContactAt      DateTime?
+  addressesJson      String    @default("[]")
+  paymentMethodsJson String    @default("[]")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  sku            String   @unique
+  title          String
+  subtitle       String
+  description    String
+  category       String
+  audience       String   @default("unisex")
+  collectionTag  String   @default("studio-core")
+  isNewArrival   Boolean  @default(false)
+  hsCode         String
+  originCountry  String
+  weightGrams    Int
+  priceUsdCents  Int
+  rating         Float    @default(4.8)
+  reviewCount    Int      @default(0)
+  isFeatured     Boolean  @default(false)
+  has3D          Boolean  @default(true)
+  hasAR          Boolean  @default(true)
+  isArchived     Boolean  @default(false)
+  threeDJson     String
+  stockByHubJson String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Order {
+  id                    String   @id @default(cuid())
+  orderNumber           String   @unique
+  userId                String
+  customerEmail         String
+  customerName          String
+  shippingAddressJson   String
+  locale                String
+  currency              String
+  status                String   @default("paid")
+  subtotalUsdCents      Int
+  shippingUsdCents      Int
+  taxUsdCents           Int
+  dutyUsdCents          Int
+  totalUsdCents         Int
+  displayTotalFormatted String
+  carrier               String
+  trackingNumber        String
+  paymentProvider       String
+  paymentMethod         String
+  paymentIntentId       String
+  itemsJson             String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model LedgerEntry {
+  id             String   @id @default(cuid())
+  orderId        String
+  entryType      String
+  account        String
+  amountUsdCents Int
+  currency       String
+  reference      String
+  createdAt      DateTime @default(now())
+}
+
+model ReturnRequest {
+  id             String   @id @default(cuid())
+  rmaNumber      String   @unique
+  orderNumber    String
+  customerEmail  String
+  reason         String
+  resolution     String
+  status         String   @default("approved")
+  refundUsdCents Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model WebhookEvent {
+  id             String   @id @default(cuid())
+  provider       String
+  eventType      String
+  externalId     String
+  status         String   @default("processed")
+  payloadSummary String
+  createdAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorEmail String
+  actorRole  String
+  action     String
+  resource   String
+  detail     String
+  createdAt  DateTime @default(now())
+}
+
+model CustomerTelemetry {
+  id            String   @id @default(cuid())
+  sessionId     String
+  customerEmail String?
+  eventType     String
+  path          String
+  productSlug   String?
+  productTitle  String?
+  category      String?
+  audience      String?
+  finishName    String?
+  scrollDepth   Int      @default(0)
+  dwellSeconds  Int      @default(0)
+  locale        String   @default("en-US")
+  currency      String   @default("USD")
+  deviceType    String   @default("desktop")
+  metadataJson  String   @default("{}")
+  createdAt     DateTime @default(now())
+}

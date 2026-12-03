@@ -1,0 +1,48 @@
+{
+  "name": "zkart",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev:customer": "npm --prefix apps/customer run dev",
+    "dev:admin": "npm --prefix apps/admin run dev",
+    "build:customer": "npm --prefix apps/customer run build",
+    "build:admin": "npm --prefix apps/admin run build",
+    "build": "npm run build:customer && npm run build:admin",
+    "start:customer": "npm --prefix apps/customer run start",
+    "start:admin": "npm --prefix apps/admin run start",
+    "lint": "npm --prefix apps/customer run lint && npm --prefix apps/admin run lint",
+    "typecheck": "npm --prefix apps/customer run typecheck && npm --prefix apps/admin run typecheck",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "7.10.11",
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-sqlite3": "^11.10.0",
+    "dotenv": "^16.5.0",
+    "lucide-react": "^0.511.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "^18.1.0",
+    "svix": "^1.65.0",
+    "three": "^0.176.0",
+    "zod": "^3.25.32"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.7",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.15.18",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.5",
+    "@types/three": "^0.176.0",
+    "eslint": "^9.27.0",
+    "eslint-config-next": "16.4.6",
+    "postcss": "^8.5.3",
+    "prisma": "7.10.1",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3"
+  }
+}

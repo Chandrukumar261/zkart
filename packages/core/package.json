@@ -1,0 +1,14 @@
+{
+  "name": "@zkart/core",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "exports": {
+    "./prisma": "./src/prisma.ts",
+    "./catalog-types": "./src/catalog-types.ts",
+    "./catalog-repo": "./src/catalog-repo.ts",
+    "./i18n": "./src/i18n.ts",
+    "./payments": "./src/payments.ts",
+    "./three-viewer": "./src/three/product-3d-viewer.tsx"
+  }
+}

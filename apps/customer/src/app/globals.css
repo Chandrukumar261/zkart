@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+:root {
+  --canvas-porcelain: #f6f7fb;
+  --surface-stone: #eceef6;
+  --surface-card: #ffffff;
+  --ink-carbon: #101422;
+  --ink-slate: #525b70;
+  --accent-cobalt: #2563eb;
+  --accent-violet: #7c3aed;
+  --border-hairline: #dde1ee;
+  --status-success: #15803d;
+  --status-warning: #b45309;
+  --status-danger: #b91c1c;
+  --grad-brand: linear-gradient(135deg, #2563eb 0%, #6366f1 55%, #7c3aed 100%);
+  --grad-hero: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
+  --grad-surface: linear-gradient(180deg, #ffffff 0%, #f4f6fd 100%);
+  --grad-aura: radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.16), transparent 55%),
+    radial-gradient(circle at 85% 25%, rgba(124, 58, 237, 0.14), transparent 50%);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas-porcelain: #090b12;
+  --surface-stone: #131724;
+  --surface-card: #101420;
+  --ink-carbon: #f3f5fc;
+  --ink-slate: #9aa3ba;
+  --accent-cobalt: #3b82f6;
+  --accent-violet: #a855f7;
+  --border-hairline: #23293d;
+  --status-success: #22c55e;
+  --status-warning: #f59e0b;
+  --status-danger: #ef4444;
+  --grad-brand: linear-gradient(135deg, #3b82f6 0%, #6366f1 52%, #a855f7 100%);
+  --grad-hero: linear-gradient(135deg, #0b1020 0%, #17153b 55%, #26184c 100%);
+  --grad-surface: linear-gradient(180deg, #121726 0%, #0d111c 100%);
+  --grad-aura: radial-gradient(circle at 20% 15%, rgba(59, 130, 246, 0.18), transparent 55%),
+    radial-gradient(circle at 85% 25%, rgba(168, 85, 247, 0.18), transparent 50%);
+}
+
+html,
+body {
+  background-color: var(--canvas-porcelain);
+  background-image: var(--grad-aura);
+  background-attachment: fixed;
+  color: var(--ink-carbon);
+  font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.bg-brand-gradient {
+  background-image: var(--grad-brand);
+}
+
+.bg-hero-gradient {
+  background-image: var(--grad-hero);
+}
+
+.bg-card-gradient {
+  background-image: var(--grad-surface);
+}
+
+.text-brand-gradient {
+  background-image: var(--grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: var(--surface-card);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: var(--surface-card);
+  color: var(--ink-carbon);
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent-cobalt);
+  outline-offset: 2px;
+}
+
+button:not(:disabled),
+a,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
