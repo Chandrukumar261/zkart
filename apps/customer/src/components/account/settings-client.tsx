@@ -677,13 +677,14 @@ export function SettingsClient({
           <select
             value={pmBrand}
             onChange={(e) => setPmBrand(e.target.value)}
-            className="rounded border border-[var(--border-hairline)] px-3 py-2"
+            className="rounded border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2"
           >
-            <option value="Visa">Visa</option>
+            <option value="Visa">Visa Card</option>
             <option value="Mastercard">Mastercard</option>
+            <option value="RuPay">RuPay Card</option>
             <option value="Amex">American Express</option>
-            <option value="UPI">Razorpay UPI</option>
-            <option value="PayPal">PayPal Wallet</option>
+            <option value="UPI">UPI Payment</option>
+            <option value="COD">Cash on Delivery</option>
           </select>
           <input
             required

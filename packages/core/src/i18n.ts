@@ -20,7 +20,7 @@ export interface RegionConfig {
   taxLabel: string;
   defaultHub: string;
   dir: "ltr" | "rtl";
-  recommendedPayment: "stripe_card" | "paypal" | "razorpay_upi" | "klarna";
+  recommendedPayment: "card" | "upi" | "cod";
 }
 
 export const REGIONS: Record<LocaleCode, RegionConfig> = {
@@ -35,7 +35,7 @@ export const REGIONS: Record<LocaleCode, RegionConfig> = {
     taxLabel: "Est. State Tax",
     defaultHub: "US-East",
     dir: "ltr",
-    recommendedPayment: "stripe_card",
+    recommendedPayment: "card",
   },
   "en-GB": {
     locale: "en-GB",
@@ -48,7 +48,7 @@ export const REGIONS: Record<LocaleCode, RegionConfig> = {
     taxLabel: "UK VAT (20%)",
     defaultHub: "EU-Central",
     dir: "ltr",
-    recommendedPayment: "stripe_card",
+    recommendedPayment: "card",
   },
   "fr-FR": {
     locale: "fr-FR",
@@ -61,7 +61,7 @@ export const REGIONS: Record<LocaleCode, RegionConfig> = {
     taxLabel: "TVA (20%)",
     defaultHub: "EU-Central",
     dir: "ltr",
-    recommendedPayment: "klarna",
+    recommendedPayment: "card",
   },
   "de-DE": {
     locale: "de-DE",
@@ -74,7 +74,7 @@ export const REGIONS: Record<LocaleCode, RegionConfig> = {
     taxLabel: "MwSt (19%)",
     defaultHub: "EU-Central",
     dir: "ltr",
-    recommendedPayment: "klarna",
+    recommendedPayment: "card",
   },
   "ja-JP": {
     locale: "ja-JP",
@@ -87,7 +87,7 @@ export const REGIONS: Record<LocaleCode, RegionConfig> = {
     taxLabel: "Consumption Tax (10%)",
     defaultHub: "APAC-SG",
     dir: "ltr",
-    recommendedPayment: "stripe_card",
+    recommendedPayment: "card",
   },
   "en-IN": {
     locale: "en-IN",
@@ -100,7 +100,7 @@ export const REGIONS: Record<LocaleCode, RegionConfig> = {
     taxLabel: "GST (18%)",
     defaultHub: "IN-MUM",
     dir: "ltr",
-    recommendedPayment: "razorpay_upi",
+    recommendedPayment: "upi",
   },
   "ar-AE": {
     locale: "ar-AE",
@@ -113,7 +113,7 @@ export const REGIONS: Record<LocaleCode, RegionConfig> = {
     taxLabel: "UAE VAT (5%)",
     defaultHub: "EU-Central",
     dir: "rtl",
-    recommendedPayment: "stripe_card",
+    recommendedPayment: "card",
   },
 };
 

@@ -116,11 +116,11 @@ export async function ensureSeeded(): Promise<void> {
               isDefault: true,
             },
             {
-              id: "pm_apple_pay",
-              brand: "Apple Pay",
-              last4: "Link",
+              id: "pm_upi_okaxis",
+              brand: "UPI",
+              last4: "alex@okaxis",
               expiry: "Verified",
-              label: "Express Biometric Wallet",
+              label: "Instant UPI Wallet",
               isDefault: false,
             },
           ]),
@@ -203,7 +203,7 @@ export async function ensureSeeded(): Promise<void> {
           carrier: "DHL Express Worldwide",
           trackingNumber: "DHL-9941827364",
           paymentProvider: "stripe",
-          paymentMethod: "stripe_card",
+          paymentMethod: "card",
           paymentIntentId: "pi_zkart_seed_1041",
           itemsJson: JSON.stringify([
             {
@@ -240,8 +240,8 @@ export async function ensureSeeded(): Promise<void> {
           displayTotalFormatted: "336,01 €",
           carrier: "DHL Express Worldwide",
           trackingNumber: "DHL-9941828102",
-          paymentProvider: "stripe",
-          paymentMethod: "klarna",
+          paymentProvider: "razorpay",
+          paymentMethod: "upi",
           paymentIntentId: "pi_zkart_seed_1042",
           itemsJson: JSON.stringify([
             {
@@ -284,7 +284,7 @@ export async function ensureSeeded(): Promise<void> {
           {
             orderId: ord2.id,
             entryType: "debit",
-            account: "psp_clearing:stripe_klarna",
+            account: "clearing:razorpay_upi",
             amountUsdCents: 36523,
             currency: "EUR",
             reference: "pi_zkart_seed_1042",

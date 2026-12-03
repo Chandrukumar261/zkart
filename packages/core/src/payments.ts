@@ -1,56 +1,37 @@
 import Stripe from "stripe";
 import type { RegionConfig } from "./i18n";
 
-export type PaymentMethodCode =
-  | "stripe_card"
-  | "apple_google_pay"
-  | "paypal"
-  | "razorpay_upi"
-  | "klarna";
+export type PaymentMethodCode = "card" | "upi" | "cod";
 
 export interface PaymentProviderRoute {
-  provider: "stripe" | "paypal" | "razorpay";
+  provider: "stripe" | "razorpay" | "cod";
   methodLabel: string;
   supportedRegions: string;
   settlementCurrency: string;
-  scaEnabled: boolean;
+  badge: string;
 }
 
 export const PAYMENT_ROUTES: Record<PaymentMethodCode, PaymentProviderRoute> = {
-  stripe_card: {
+  card: {
     provider: "stripe",
-    methodLabel: "Credit / Debit Card (3DS2)",
-    supportedRegions: "Global (135+ currencies)",
-    settlementCurrency: "Local / USD",
-    scaEnabled: true,
+    methodLabel: "Credit / Debit Cards",
+    supportedRegions: "Visa, Mastercard, RuPay & Amex",
+    settlementCurrency: "INR / USD / Global",
+    badge: "3DS2 Secured",
   },
-  apple_google_pay: {
-    provider: "stripe",
-    methodLabel: "Apple Pay / Google Pay",
-    supportedRegions: "Global Mobile & Safari/Chrome",
-    settlementCurrency: "Local / USD",
-    scaEnabled: true,
-  },
-  paypal: {
-    provider: "paypal",
-    methodLabel: "PayPal Wallet & Pay Later",
-    supportedRegions: "North America, EU, UK, APAC",
-    settlementCurrency: "USD / EUR / GBP",
-    scaEnabled: true,
-  },
-  razorpay_upi: {
+  upi: {
     provider: "razorpay",
-    methodLabel: "UPI / RuPay / NetBanking",
-    supportedRegions: "India (INR local acquiring)",
-    settlementCurrency: "INR",
-    scaEnabled: true,
+    methodLabel: "UPI Payments",
+    supportedRegions: "GPay, PhonePe, Paytm & UPI ID",
+    settlementCurrency: "INR / Instant UPI",
+    badge: "Instant UPI",
   },
-  klarna: {
-    provider: "stripe",
-    methodLabel: "Klarna Pay in 3 / SEPA",
-    supportedRegions: "EU, UK, US",
-    settlementCurrency: "EUR / GBP / USD",
-    scaEnabled: true,
+  cod: {
+    provider: "cod",
+    methodLabel: "Cash on Delivery",
+    supportedRegions: "Pay by cash or UPI on doorstep delivery",
+    settlementCurrency: "Pay on Delivery",
+    badge: "COD",
   },
 };
 
@@ -75,7 +56,7 @@ export function getShippingOptions(
     {
       id: "ship_dhl_express",
       carrier: "DHL Express Worldwide",
-      service: "DDP Priority Air (Duties Pre-Cleared)",
+      service: "Priority Air (Duties Pre-Cleared)",
       etaDays: region.locale === "en-US" ? "2–3 business days" : "3–5 business days",
       usdCents: expressCents,
     },
@@ -102,21 +83,31 @@ export async function createGatewayIntent(params: {
   currency: string;
   method: PaymentMethodCode;
   idempotencyKey: string;
+  upiId?: string;
 }): Promise<{
   provider: string;
   intentId: string;
   clientSecret: string;
-  mode: "live_stripe" | "sandbox_orchestrator";
+  mode: "live_stripe" | "sandbox_orchestrator" | "cash_on_delivery";
 }> {
   const route = PAYMENT_ROUTES[params.method];
 
-  if (route.provider === "stripe" && process.env.STRIPE_SECRET_KEY) {
+  if (params.method === "cod") {
+    return {
+      provider: "cod",
+      intentId: `cod_${params.orderNumber.toLowerCase()}_${Date.now().toString(36)}`,
+      clientSecret: "",
+      mode: "cash_on_delivery",
+    };
+  }
+
+  if (params.method === "card" && process.env.STRIPE_SECRET_KEY) {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const intent = await stripe.paymentIntents.create(
       {
         amount: Math.max(50, params.amountMinorUnits),
         currency: params.currency.toLowerCase(),
-        automatic_payment_methods: { enabled: true },
+        payment_method_types: ["card"],
         metadata: {
           orderNumber: params.orderNumber,
           method: params.method,
@@ -135,8 +126,8 @@ export async function createGatewayIntent(params: {
 
   return {
     provider: route.provider,
-    intentId: `${route.provider}_pi_${params.orderNumber.toLowerCase()}_${Date.now().toString(36)}`,
-    clientSecret: `zkart_sandbox_secret_${params.idempotencyKey.slice(0, 12)}`,
+    intentId: `${route.provider}_${params.method}_${params.orderNumber.toLowerCase()}_${Date.now().toString(36)}`,
+    clientSecret: `zkart_intent_${params.idempotencyKey.slice(0, 12)}`,
     mode: "sandbox_orchestrator",
   };
 }

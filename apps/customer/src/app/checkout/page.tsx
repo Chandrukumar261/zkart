@@ -3,7 +3,14 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, ShieldCheck, Truck } from "lucide-react";
+import {
+  Banknote,
+  CreditCard,
+  Lock,
+  ShieldCheck,
+  Smartphone,
+  Truck,
+} from "lucide-react";
 import { useCommerce } from "@/components/providers/commerce-provider";
 import { formatFromUsdCents } from "@zkart/core/i18n";
 import {
@@ -26,6 +33,9 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodCode>(
     region.recommendedPayment,
   );
+  const [upiId, setUpiId] = useState("alex.rivera@okicici");
+  const [cardNumber, setCardNumber] = useState("4242 •••• •••• 4242");
+  const [cardExpiry, setCardExpiry] = useState("09/28");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -82,6 +92,7 @@ export default function CheckoutPage() {
           dutyUsdCents: dutyCents,
           discountUsdCents: discountCents,
           paymentMethod,
+          upiId: paymentMethod === "upi" ? upiId.trim() : undefined,
           idempotencyKey,
           displayTotalFormatted: formatFromUsdCents(grandTotalCents, region),
           items: cart,
@@ -126,11 +137,11 @@ export default function CheckoutPage() {
     <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
       <div className="border-b border-[var(--border-hairline)] pb-5">
         <h1 className="font-display text-3xl font-bold text-[var(--ink-carbon)]">
-          Global Checkout & Payment Orchestrator
+          Checkout
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-slate)]">
-          PCI-SAQ-A tokenized checkout · Settling in {region.currency} · Hub{" "}
-          {region.defaultHub}
+          Pay securely with Cards, UPI Payments, or Cash on Delivery · Settling in{" "}
+          {region.currency} · Hub {region.defaultHub}
         </p>
       </div>
 
@@ -147,7 +158,7 @@ export default function CheckoutPage() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-hairline)] bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm"
                 />
               </label>
               <label className="space-y-1 text-xs">
@@ -157,7 +168,7 @@ export default function CheckoutPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-hairline)] bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm"
                 />
               </label>
               <label className="space-y-1 text-xs sm:col-span-2">
@@ -166,7 +177,7 @@ export default function CheckoutPage() {
                   required
                   value={line1}
                   onChange={(e) => setLine1(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-hairline)] bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm"
                 />
               </label>
               <label className="space-y-1 text-xs">
@@ -175,7 +186,7 @@ export default function CheckoutPage() {
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-hairline)] bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm"
                 />
               </label>
               <label className="space-y-1 text-xs">
@@ -184,7 +195,7 @@ export default function CheckoutPage() {
                   required
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-hairline)] bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm"
                 />
               </label>
             </div>
@@ -193,15 +204,15 @@ export default function CheckoutPage() {
           <section className="space-y-3 border-t border-[var(--border-hairline)] pt-6">
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
               <Truck className="h-4 w-4 text-[var(--accent-cobalt)]" />
-              2. Cross-Border Carrier Service
+              2. Shipping Method
             </h2>
             <div className="space-y-2.5">
               {shippingOptions.map((opt) => (
                 <label
                   key={opt.id}
-                  className={`flex cursor-pointer items-center justify-between rounded-md border p-3.5 text-xs ${
+                  className={`flex cursor-pointer items-center justify-between rounded-xl border p-3.5 text-xs ${
                     shippingId === opt.id
-                      ? "border-[var(--accent-cobalt)] bg-white"
+                      ? "border-[var(--accent-cobalt)] bg-[var(--surface-card)] shadow-sm"
                       : "border-[var(--border-hairline)] bg-[var(--surface-stone)]/50"
                   }`}
                 >
@@ -232,46 +243,122 @@ export default function CheckoutPage() {
           <section className="space-y-3 border-t border-[var(--border-hairline)] pt-6">
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
               <ShieldCheck className="h-4 w-4 text-[var(--accent-cobalt)]" />
-              3. Payment Gateway Routing
+              3. Payment Method (Cards, UPI &amp; Cash on Delivery)
             </h2>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {(Object.entries(PAYMENT_ROUTES) as [PaymentMethodCode, typeof PAYMENT_ROUTES[PaymentMethodCode]][]).map(
-                ([code, route]) => (
-                  <label
-                    key={code}
-                    className={`flex cursor-pointer items-center justify-between rounded-md border p-3.5 text-xs ${
-                      paymentMethod === code
-                        ? "border-[var(--accent-cobalt)] bg-white"
-                        : "border-[var(--border-hairline)] bg-[var(--surface-stone)]/50"
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        checked={paymentMethod === code}
-                        onChange={() => setPaymentMethod(code)}
-                      />
-                      <span>
-                        <strong className="block text-sm text-[var(--ink-carbon)]">
-                          {route.methodLabel}
-                        </strong>
-                        <span className="text-[var(--ink-slate)]">
-                          Provider: {route.provider.toUpperCase()} · {route.supportedRegions}
+                ([code, route]) => {
+                  const Icon =
+                    code === "card"
+                      ? CreditCard
+                      : code === "upi"
+                        ? Smartphone
+                        : Banknote;
+                  const selected = paymentMethod === code;
+                  return (
+                    <div
+                      key={code}
+                      className={`rounded-xl border transition-colors ${
+                        selected
+                          ? "border-[var(--accent-cobalt)] bg-[var(--surface-card)] shadow-sm"
+                          : "border-[var(--border-hairline)] bg-[var(--surface-stone)]/50"
+                      }`}
+                    >
+                      <label className="flex cursor-pointer items-center justify-between p-4 text-xs">
+                        <span className="flex items-center gap-3">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            checked={selected}
+                            onChange={() => setPaymentMethod(code)}
+                          />
+                          <Icon className="h-4 w-4 text-[var(--accent-violet)]" />
+                          <span>
+                            <strong className="block text-sm text-[var(--ink-carbon)]">
+                              {route.methodLabel}
+                            </strong>
+                            <span className="text-[var(--ink-slate)]">
+                              {route.supportedRegions}
+                            </span>
+                          </span>
                         </span>
-                      </span>
-                    </span>
-                    <span className="rounded bg-[var(--surface-stone)] px-2 py-0.5 text-[11px] font-medium">
-                      3DS2 / SCA
-                    </span>
-                  </label>
-                ),
+                        <span className="rounded-full bg-[var(--surface-stone)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-carbon)]">
+                          {route.badge}
+                        </span>
+                      </label>
+
+                      {selected && code === "card" && (
+                        <div className="grid gap-3 border-t border-[var(--border-hairline)] p-4 text-xs sm:grid-cols-2">
+                          <label className="space-y-1">
+                            <span className="font-medium text-[var(--ink-slate)]">
+                              Card number
+                            </span>
+                            <input
+                              required
+                              value={cardNumber}
+                              onChange={(e) => setCardNumber(e.target.value)}
+                              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 font-mono text-xs"
+                            />
+                          </label>
+                          <label className="space-y-1">
+                            <span className="font-medium text-[var(--ink-slate)]">
+                              Expiry (MM/YY)
+                            </span>
+                            <input
+                              required
+                              value={cardExpiry}
+                              onChange={(e) => setCardExpiry(e.target.value)}
+                              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 font-mono text-xs"
+                            />
+                          </label>
+                        </div>
+                      )}
+
+                      {selected && code === "upi" && (
+                        <div className="space-y-2.5 border-t border-[var(--border-hairline)] p-4 text-xs">
+                          <label className="block space-y-1">
+                            <span className="font-medium text-[var(--ink-slate)]">
+                              UPI ID (Google Pay, PhonePe, Paytm, BHIM)
+                            </span>
+                            <input
+                              required
+                              placeholder="yourname@okicici"
+                              value={upiId}
+                              onChange={(e) => setUpiId(e.target.value)}
+                              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 font-mono text-xs"
+                            />
+                          </label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {["@okicici", "@ybl", "@paytm", "@oksbi"].map((suffix) => (
+                              <button
+                                key={suffix}
+                                type="button"
+                                onClick={() =>
+                                  setUpiId((prev) => `${prev.split("@")[0] || "user"}${suffix}`)
+                                }
+                                className="rounded-md border border-[var(--border-hairline)] bg-[var(--surface-stone)] px-2 py-0.5 font-mono text-[11px] hover:border-[var(--accent-cobalt)]"
+                              >
+                                {suffix}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {selected && code === "cod" && (
+                        <div className="border-t border-[var(--border-hairline)] p-4 text-xs text-[var(--ink-slate)]">
+                          Pay with <strong className="text-[var(--ink-carbon)]">Cash</strong> or scan a <strong className="text-[var(--ink-carbon)]">UPI QR code</strong> upon doorstep delivery. Zero upfront charge today.
+                        </div>
+                      )}
+                    </div>
+                  );
+                },
               )}
             </div>
           </section>
         </div>
 
-        <aside className="h-fit rounded-lg border border-[var(--border-hairline)] bg-white p-6 lg:col-span-5">
+        <aside className="bg-card-gradient h-fit rounded-xl border border-[var(--border-hairline)] p-6 shadow-sm lg:col-span-5">
           <h2 className="font-display text-lg font-semibold">
             Landed Cost Summary
           </h2>
@@ -334,12 +421,14 @@ export default function CheckoutPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[var(--accent-cobalt)] px-5 py-3 text-sm font-medium text-white hover:opacity-95 disabled:opacity-60"
+            className="bg-brand-gradient mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
           >
             <Lock className="h-4 w-4" />
             {submitting
-              ? "Authorizing payment…"
-              : `Pay ${formatFromUsdCents(grandTotalCents, region)}`}
+              ? "Confirming order…"
+              : paymentMethod === "cod"
+                ? `Place COD Order (${formatFromUsdCents(grandTotalCents, region)})`
+                : `Pay ${formatFromUsdCents(grandTotalCents, region)}`}
           </button>
         </aside>
       </form>

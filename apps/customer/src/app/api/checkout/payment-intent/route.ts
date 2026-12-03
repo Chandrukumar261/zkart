@@ -20,13 +20,8 @@ const CheckoutSchema = z.object({
   taxUsdCents: z.number().int().nonnegative(),
   dutyUsdCents: z.number().int().nonnegative(),
   discountUsdCents: z.number().int().nonnegative().default(0),
-  paymentMethod: z.enum([
-    "stripe_card",
-    "apple_google_pay",
-    "paypal",
-    "razorpay_upi",
-    "klarna",
-  ]),
+  paymentMethod: z.enum(["card", "upi", "cod"]),
+  upiId: z.string().trim().max(100).optional(),
   idempotencyKey: z.string().min(6),
   displayTotalFormatted: z.string().min(1),
   items: z
@@ -55,6 +50,13 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
+  if (data.paymentMethod === "upi" && (!data.upiId || !data.upiId.includes("@"))) {
+    return NextResponse.json(
+      { error: "Enter a valid UPI ID (for example, name@okicici)." },
+      { status: 400 },
+    );
+  }
+
   const rawSubtotal = data.items.reduce(
     (sum, item) => sum + item.unitPriceUsdCents * item.quantity,
     0,
@@ -73,11 +75,14 @@ export async function POST(request: Request) {
     currency: data.currency,
     method: data.paymentMethod as PaymentMethodCode,
     idempotencyKey: data.idempotencyKey,
+    upiId: data.upiId,
   });
 
   const trackingNumber = `${data.shippingCarrier.startsWith("DHL") ? "DHL" : "FDX"}-${Math.floor(
     1000000000 + Math.random() * 8999999999,
   )}`;
+
+  const orderStatus = data.paymentMethod === "cod" ? "cod_pending" : "paid";
 
   const order = await prisma.order.create({
     data: {
@@ -88,7 +93,7 @@ export async function POST(request: Request) {
       shippingAddressJson: JSON.stringify(data.shippingAddress),
       locale: data.locale,
       currency: data.currency,
-      status: "paid",
+      status: orderStatus,
       subtotalUsdCents: netMerchandise,
       shippingUsdCents: data.shippingUsdCents,
       taxUsdCents: data.taxUsdCents,
@@ -104,12 +109,17 @@ export async function POST(request: Request) {
     },
   });
 
+  const debitAccount =
+    data.paymentMethod === "cod"
+      ? "receivable:cash_on_delivery"
+      : `clearing:${gatewayResult.provider}_${data.paymentMethod}`;
+
   await prisma.ledgerEntry.createMany({
     data: [
       {
         orderId: order.id,
         entryType: "debit",
-        account: `psp_clearing:${gatewayResult.provider}`,
+        account: debitAccount,
         amountUsdCents: totalUsdCents,
         currency: data.currency,
         reference: gatewayResult.intentId,
@@ -133,18 +143,31 @@ export async function POST(request: Request) {
     ],
   });
 
+  const eventType =
+    data.paymentMethod === "cod"
+      ? "cod.order_confirmed"
+      : "payment_intent.succeeded";
+  const summary =
+    data.paymentMethod === "cod"
+      ? `Cash on Delivery confirmed (${data.displayTotalFormatted}) for ${orderNumber}`
+      : data.paymentMethod === "upi"
+        ? `UPI (${data.upiId}) settled ${data.displayTotalFormatted} for ${orderNumber}`
+        : `Card settled ${data.displayTotalFormatted} (${data.currency}) for ${orderNumber}`;
+
   await prisma.webhookEvent.create({
     data: {
       provider: gatewayResult.provider,
-      eventType: "payment_intent.succeeded",
+      eventType,
       externalId: gatewayResult.intentId,
       status: "processed",
-      payloadSummary: `Settled ${data.displayTotalFormatted} (${data.currency}) for ${orderNumber}`,
+      payloadSummary: summary,
     },
   });
 
   return NextResponse.json({
     orderNumber: order.orderNumber,
+    status: orderStatus,
+    paymentMethod: data.paymentMethod,
     paymentProvider: gatewayResult.provider,
     paymentIntentId: gatewayResult.intentId,
     mode: gatewayResult.mode,
