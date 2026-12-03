@@ -20,6 +20,39 @@ import {
   type PaymentMethodCode,
 } from "@zkart/core/payments";
 
+interface RazorpaySuccessResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayCheckoutInstance {
+  open: () => void;
+}
+
+interface RazorpayWindow extends Window {
+  Razorpay?: new (options: Record<string, unknown>) => RazorpayCheckoutInstance;
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") {
+      resolve(false);
+      return;
+    }
+    if ((window as RazorpayWindow).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { region, cart, promoCode, clearCart } = useCommerce();
@@ -102,9 +135,78 @@ export default function CheckoutPage() {
       const data = (await res.json()) as {
         error?: string;
         orderNumber?: string;
+        mode?: string;
+        razorpayOrderId?: string;
+        razorpayKeyId?: string;
+        amountMinorUnits?: number;
+        currency?: string;
       };
       if (!res.ok) {
         throw new Error(data.error ?? "Unable to process checkout");
+      }
+
+      if (
+        data.mode === "live_razorpay" &&
+        data.razorpayOrderId &&
+        data.razorpayKeyId
+      ) {
+        const loaded = await loadRazorpayScript();
+        const RzpCtor = (window as RazorpayWindow).Razorpay;
+        if (!loaded || !RzpCtor) {
+          throw new Error("Unable to load Razorpay Checkout script.");
+        }
+
+        await new Promise<void>((resolve, reject) => {
+          const rzp = new RzpCtor({
+            key: data.razorpayKeyId,
+            amount: data.amountMinorUnits,
+            currency: data.currency ?? region.currency,
+            name: "Zkart",
+            description: `Order ${data.orderNumber ?? ""}`,
+            order_id: data.razorpayOrderId,
+            prefill: {
+              name: fullName,
+              email,
+            },
+            theme: {
+              color: "#2563eb",
+            },
+            modal: {
+              ondismiss: () =>
+                reject(new Error("Razorpay payment was cancelled.")),
+            },
+            handler: async (rzpRes: RazorpaySuccessResponse) => {
+              try {
+                const verifyRes = await fetch("/api/checkout/razorpay/verify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    orderNumber: data.orderNumber,
+                    razorpay_order_id: rzpRes.razorpay_order_id,
+                    razorpay_payment_id: rzpRes.razorpay_payment_id,
+                    razorpay_signature: rzpRes.razorpay_signature,
+                  }),
+                });
+                const verifyJson = (await verifyRes.json()) as {
+                  verified?: boolean;
+                  error?: string;
+                };
+                if (!verifyRes.ok || !verifyJson.verified) {
+                  reject(
+                    new Error(
+                      verifyJson.error ?? "Razorpay verification failed.",
+                    ),
+                  );
+                  return;
+                }
+                resolve();
+              } catch (err) {
+                reject(err);
+              }
+            },
+          });
+          rzp.open();
+        });
       }
 
       clearCart();

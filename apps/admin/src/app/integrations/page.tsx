@@ -1,4 +1,5 @@
 import { prisma } from "@zkart/core/prisma";
+import { isRazorpayConfigured } from "@zkart/core/payment-gateway";
 import { requireAdminPage, ROLE_PERMISSIONS } from "@/lib/admin-auth";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { WebhookReplayClient } from "@/components/admin/webhook-replay-client";
@@ -14,6 +15,9 @@ export default async function AdminIntegrationsPage() {
     prisma.user.findMany({ orderBy: { createdAt: "asc" } }),
   ]);
 
+  const razorpayLive = isRazorpayConfigured();
+  const stripeLive = Boolean(process.env.STRIPE_SECRET_KEY?.trim());
+
   return (
     <AdminShell
       title="Integrations"
@@ -24,6 +28,56 @@ export default async function AdminIntegrationsPage() {
       permissions={session.permissions}
     >
       <div className="space-y-8">
+        <section className="grid gap-4 sm:grid-cols-3">
+          <div className="bg-card-gradient rounded-xl border border-[var(--border-hairline)] p-4 shadow-sm">
+            <p className="text-xs font-semibold text-[var(--ink-carbon)]">
+              Razorpay Gateway (UPI &amp; Cards)
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--ink-slate)]">
+              Orders API + HMAC signature verification
+            </p>
+            <span
+              className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                razorpayLive
+                  ? "bg-[var(--status-success)]/15 text-[var(--status-success)]"
+                  : "bg-[var(--accent-cobalt)]/12 text-[var(--accent-cobalt)]"
+              }`}
+            >
+              {razorpayLive ? "Live Keys Active" : "Sandbox Ready"}
+            </span>
+          </div>
+
+          <div className="bg-card-gradient rounded-xl border border-[var(--border-hairline)] p-4 shadow-sm">
+            <p className="text-xs font-semibold text-[var(--ink-carbon)]">
+              Stripe Cards Gateway
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--ink-slate)]">
+              Credit &amp; debit card processing
+            </p>
+            <span
+              className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                stripeLive
+                  ? "bg-[var(--status-success)]/15 text-[var(--status-success)]"
+                  : "bg-[var(--accent-cobalt)]/12 text-[var(--accent-cobalt)]"
+              }`}
+            >
+              {stripeLive ? "Live Keys Active" : "Sandbox Ready"}
+            </span>
+          </div>
+
+          <div className="bg-card-gradient rounded-xl border border-[var(--border-hairline)] p-4 shadow-sm">
+            <p className="text-xs font-semibold text-[var(--ink-carbon)]">
+              Cash on Delivery (COD)
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--ink-slate)]">
+              Cash or doorstep UPI QR settlement
+            </p>
+            <span className="mt-2 inline-block rounded-full bg-[var(--status-success)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--status-success)]">
+              Enabled
+            </span>
+          </div>
+        </section>
+
         <section className="bg-card-gradient rounded-xl border border-[var(--border-hairline)] p-5 shadow-sm">
           <h2 className="font-display text-lg font-semibold">
             Access Directory

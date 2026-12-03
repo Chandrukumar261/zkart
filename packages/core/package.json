@@ -9,6 +9,7 @@
     "./catalog-repo": "./src/catalog-repo.ts",
     "./i18n": "./src/i18n.ts",
     "./payments": "./src/payments.ts",
+    "./payment-gateway": "./src/payment-gateway.ts",
     "./three-viewer": "./src/three/product-3d-viewer.tsx"
   }
 }

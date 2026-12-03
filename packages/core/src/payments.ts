@@ -1,4 +1,3 @@
-import Stripe from "stripe";
 import type { RegionConfig } from "./i18n";
 
 export type PaymentMethodCode = "card" | "upi" | "cod";
@@ -13,23 +12,23 @@ export interface PaymentProviderRoute {
 
 export const PAYMENT_ROUTES: Record<PaymentMethodCode, PaymentProviderRoute> = {
   card: {
-    provider: "stripe",
+    provider: "razorpay",
     methodLabel: "Credit / Debit Cards",
     supportedRegions: "Visa, Mastercard, RuPay & Amex",
     settlementCurrency: "INR / USD / Global",
-    badge: "3DS2 Secured",
+    badge: "Razorpay / Stripe",
   },
   upi: {
     provider: "razorpay",
     methodLabel: "UPI Payments",
     supportedRegions: "GPay, PhonePe, Paytm & UPI ID",
-    settlementCurrency: "INR / Instant UPI",
-    badge: "Instant UPI",
+    settlementCurrency: "INR Instant UPI",
+    badge: "Razorpay UPI",
   },
   cod: {
     provider: "cod",
     methodLabel: "Cash on Delivery",
-    supportedRegions: "Pay by cash or UPI on doorstep delivery",
+    supportedRegions: "Pay by cash or UPI QR at doorstep",
     settlementCurrency: "Pay on Delivery",
     badge: "COD",
   },
@@ -70,64 +69,20 @@ export function getShippingOptions(
   ];
 }
 
+export function computeCurrencyMinorUnits(
+  usdCents: number,
+  region: RegionConfig,
+): number {
+  const zeroDecimal = region.currency === "JPY";
+  if (zeroDecimal) {
+    return Math.max(100, Math.round((usdCents / 100) * region.fxFromUsd));
+  }
+  return Math.max(100, Math.round(usdCents * region.fxFromUsd));
+}
+
 export function generateIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return `zkart_${crypto.randomUUID()}`;
   }
   return `zkart_${Date.now().toString(36)}`;
-}
-
-export async function createGatewayIntent(params: {
-  orderNumber: string;
-  amountMinorUnits: number;
-  currency: string;
-  method: PaymentMethodCode;
-  idempotencyKey: string;
-  upiId?: string;
-}): Promise<{
-  provider: string;
-  intentId: string;
-  clientSecret: string;
-  mode: "live_stripe" | "sandbox_orchestrator" | "cash_on_delivery";
-}> {
-  const route = PAYMENT_ROUTES[params.method];
-
-  if (params.method === "cod") {
-    return {
-      provider: "cod",
-      intentId: `cod_${params.orderNumber.toLowerCase()}_${Date.now().toString(36)}`,
-      clientSecret: "",
-      mode: "cash_on_delivery",
-    };
-  }
-
-  if (params.method === "card" && process.env.STRIPE_SECRET_KEY) {
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-    const intent = await stripe.paymentIntents.create(
-      {
-        amount: Math.max(50, params.amountMinorUnits),
-        currency: params.currency.toLowerCase(),
-        payment_method_types: ["card"],
-        metadata: {
-          orderNumber: params.orderNumber,
-          method: params.method,
-        },
-      },
-      { idempotencyKey: params.idempotencyKey },
-    );
-
-    return {
-      provider: "stripe",
-      intentId: intent.id,
-      clientSecret: intent.client_secret ?? "",
-      mode: "live_stripe",
-    };
-  }
-
-  return {
-    provider: route.provider,
-    intentId: `${route.provider}_${params.method}_${params.orderNumber.toLowerCase()}_${Date.now().toString(36)}`,
-    clientSecret: `zkart_intent_${params.idempotencyKey.slice(0, 12)}`,
-    mode: "sandbox_orchestrator",
-  };
 }

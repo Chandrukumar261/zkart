@@ -19,10 +19,10 @@ export function WebhookReplayClient({
   const [webhooks, setWebhooks] = useState(initialWebhooks);
   const [provider, setProvider] = useState<
     "stripe" | "dhl_express" | "clerk" | "razorpay"
-  >("stripe");
-  const [eventType, setEventType] = useState("payment_intent.succeeded");
+  >("razorpay");
+  const [eventType, setEventType] = useState("payment.captured");
   const [payloadSummary, setPayloadSummary] = useState(
-    "Simulated global multi-currency settlement test",
+    "Razorpay UPI / Card payment captured verification test",
   );
   const [busy, setBusy] = useState(false);
 
@@ -45,11 +45,11 @@ export function WebhookReplayClient({
   };
 
   return (
-    <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5">
+    <section className="bg-card-gradient rounded-xl border border-[var(--border-hairline)] p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
           <Terminal className="h-4 w-4 text-[var(--accent-cobalt)]" />
-          Developer Webhook Replay & Event Log ({webhooks.length})
+          Webhook Event Log ({webhooks.length})
         </h2>
       </div>
 

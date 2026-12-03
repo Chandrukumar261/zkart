@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@zkart/core/prisma";
 import { ensureSeeded } from "@zkart/core/catalog-repo";
-import { createGatewayIntent, type PaymentMethodCode } from "@zkart/core/payments";
+import { getRegion } from "@zkart/core/i18n";
+import {
+  computeCurrencyMinorUnits,
+  type PaymentMethodCode,
+} from "@zkart/core/payments";
+import { createGatewayIntent } from "@zkart/core/payment-gateway";
 
 const CheckoutSchema = z.object({
   customerName: z.string().min(2),
@@ -68,10 +73,13 @@ export async function POST(request: Request) {
     data.taxUsdCents +
     data.dutyUsdCents;
 
+  const region = getRegion(data.locale);
+  const currencyMinorUnits = computeCurrencyMinorUnits(totalUsdCents, region);
+
   const orderNumber = `ZKT-2026-${Math.floor(1100 + Math.random() * 8800)}`;
   const gatewayResult = await createGatewayIntent({
     orderNumber,
-    amountMinorUnits: totalUsdCents,
+    amountMinorUnits: currencyMinorUnits,
     currency: data.currency,
     method: data.paymentMethod as PaymentMethodCode,
     idempotencyKey: data.idempotencyKey,
@@ -82,7 +90,12 @@ export async function POST(request: Request) {
     1000000000 + Math.random() * 8999999999,
   )}`;
 
-  const orderStatus = data.paymentMethod === "cod" ? "cod_pending" : "paid";
+  const orderStatus =
+    data.paymentMethod === "cod"
+      ? "cod_pending"
+      : gatewayResult.mode === "live_razorpay"
+        ? "awaiting_payment"
+        : "paid";
 
   const order = await prisma.order.create({
     data: {
@@ -146,13 +159,17 @@ export async function POST(request: Request) {
   const eventType =
     data.paymentMethod === "cod"
       ? "cod.order_confirmed"
-      : "payment_intent.succeeded";
+      : gatewayResult.mode === "live_razorpay"
+        ? "razorpay.order_created"
+        : "payment_intent.succeeded";
   const summary =
     data.paymentMethod === "cod"
       ? `Cash on Delivery confirmed (${data.displayTotalFormatted}) for ${orderNumber}`
-      : data.paymentMethod === "upi"
-        ? `UPI (${data.upiId}) settled ${data.displayTotalFormatted} for ${orderNumber}`
-        : `Card settled ${data.displayTotalFormatted} (${data.currency}) for ${orderNumber}`;
+      : gatewayResult.mode === "live_razorpay"
+        ? `Razorpay order ${gatewayResult.razorpayOrderId} awaiting customer authorization (${orderNumber})`
+        : data.paymentMethod === "upi"
+          ? `Razorpay UPI (${data.upiId}) settled ${data.displayTotalFormatted} for ${orderNumber}`
+          : `${gatewayResult.provider.toUpperCase()} Card settled ${data.displayTotalFormatted} (${data.currency}) for ${orderNumber}`;
 
   await prisma.webhookEvent.create({
     data: {
@@ -171,5 +188,9 @@ export async function POST(request: Request) {
     paymentProvider: gatewayResult.provider,
     paymentIntentId: gatewayResult.intentId,
     mode: gatewayResult.mode,
+    razorpayOrderId: gatewayResult.razorpayOrderId,
+    razorpayKeyId: gatewayResult.razorpayKeyId,
+    amountMinorUnits: gatewayResult.amountMinorUnits,
+    currency: gatewayResult.currency ?? data.currency,
   });
 }
