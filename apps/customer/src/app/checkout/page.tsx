@@ -57,18 +57,18 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { region, cart, promoCode, clearCart } = useCommerce();
 
-  const [fullName, setFullName] = useState("Alex Rivera");
-  const [email, setEmail] = useState("alex.rivera@zkart.global");
-  const [line1, setLine1] = useState("548 Market Street, Suite 41200");
-  const [city, setCity] = useState("San Francisco");
-  const [postalCode, setPostalCode] = useState("94104");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [line1, setLine1] = useState("");
+  const [city, setCity] = useState("");
+  const [postalCode, setPostalCode] = useState("");
   const [shippingId, setShippingId] = useState("ship_dhl_express");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodCode>(
     region.recommendedPayment,
   );
-  const [upiId, setUpiId] = useState("alex.rivera@okicici");
-  const [cardNumber, setCardNumber] = useState("4242 •••• •••• 4242");
-  const [cardExpiry, setCardExpiry] = useState("09/28");
+  const [upiId, setUpiId] = useState("");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 

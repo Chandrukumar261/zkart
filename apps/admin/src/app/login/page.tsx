@@ -109,13 +109,10 @@ export default function AdminLoginPage() {
 
           <div className="mt-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-stone)]/70 p-3.5 text-xs text-[var(--ink-slate)]">
             <p className="font-semibold text-[var(--ink-carbon)]">
-              Local Verification Accounts
+              Staff Sign-In
             </p>
             <p className="mt-1 font-mono text-[11px]">
-              Staff: ops.lead@zkart.global / zkart-admin-2026
-            </p>
-            <p className="mt-1 font-mono text-[11px]">
-              Blocked Customer Test: alex.rivera@zkart.global
+              ops.lead@zkart.global · Passcode: zkart-admin-2026
             </p>
           </div>
         </div>

@@ -21,7 +21,7 @@ export function AddressesClient({
 }) {
   const [addresses, setAddresses] = useState(initialAddresses);
   const [label, setLabel] = useState("");
-  const [recipient, setRecipient] = useState("Alex Rivera");
+  const [recipient, setRecipient] = useState("");
   const [line1, setLine1] = useState("");
   const [city, setCity] = useState("");
   const [postalCode, setPostalCode] = useState("");

@@ -11,13 +11,20 @@ export default async function AccountOverviewPage() {
   await ensureSeeded();
   const session = await getCustomerSession();
   const user = await prisma.user.findUnique({
-    where: { email: "alex.rivera@zkart.global" },
+    where: { email: session.email },
   });
-  const recentOrders = await prisma.order.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 3,
-  });
-  const openReturns = await prisma.returnRequest.count();
+  const recentOrders = user
+    ? await prisma.order.findMany({
+        where: { customerEmail: user.email },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+      })
+    : [];
+  const openReturns = user
+    ? await prisma.returnRequest.count({
+        where: { customerEmail: user.email },
+      })
+    : 0;
 
   const activeName = user?.fullName ?? session.fullName;
 

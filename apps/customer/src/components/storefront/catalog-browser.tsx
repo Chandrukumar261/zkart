@@ -183,20 +183,29 @@ export function CatalogBrowser({
         <div className="mt-12 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-10 text-center">
           <SlidersHorizontal className="mx-auto h-6 w-6 text-[var(--ink-slate)]" />
           <p className="mt-3 text-sm font-semibold text-[var(--ink-carbon)]">
-            No products matched your current filter
+            {products.length === 0
+              ? "No products in your catalog yet"
+              : "No products matched your current filter"}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setCategory("All");
-              setCollection("all");
-              setInHubOnly(false);
-            }}
-            className="bg-brand-gradient mt-3 rounded-md px-4 py-1.5 text-xs font-medium text-white"
-          >
-            Reset filters
-          </button>
+          <p className="mt-1 text-xs text-[var(--ink-slate)]">
+            {products.length === 0
+              ? "Add or bulk-import your products and categories from the Admin Portal."
+              : "Try adjusting your search or filter selections."}
+          </p>
+          {products.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setCategory("All");
+                setCollection("all");
+                setInHubOnly(false);
+              }}
+              className="bg-brand-gradient mt-3 rounded-md px-4 py-1.5 text-xs font-medium text-white"
+            >
+              Reset filters
+            </button>
+          )}
         </div>
       ) : viewMode === "grid" ? (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

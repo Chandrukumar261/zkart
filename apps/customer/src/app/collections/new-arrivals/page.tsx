@@ -8,8 +8,8 @@ export default async function NewArrivalsPage() {
   return (
     <CatalogBrowser
       products={products}
-      pageTitle="New Arrivals — 2026 Flagship Drops"
-      pageSubtitle="Freshly released 3D-ready hardware, forged carbon timepieces, and acoustic editions ready for global delivery."
+      pageTitle="New Arrivals"
+      pageSubtitle="Newly imported and featured releases across all store categories."
       initialCollection="new-arrivals"
       bannerGradient="from-blue-600 via-indigo-700 to-violet-800"
     />

@@ -56,15 +56,23 @@ async function resolveActiveCustomerEmail(): Promise<string> {
 
 export async function GET() {
   await ensureSeeded();
-  const email = await resolveActiveCustomerEmail();
-  const user =
-    (await prisma.user.findUnique({ where: { email } })) ??
-    (await prisma.user.findUnique({
-      where: { email: "alex.rivera@zkart.global" },
-    }));
+  const session = await getCustomerSession();
+  const user = await prisma.user.findUnique({
+    where: { email: session.email },
+  });
 
   if (!user) {
-    return NextResponse.json({ error: "Customer not found" }, { status: 404 });
+    return NextResponse.json({
+      id: null,
+      email: session.email,
+      fullName: session.fullName,
+      avatarUrl: null,
+      preferredLocale: "en-US",
+      preferredCurrency: "USD",
+      hasPassword: false,
+      addresses: [],
+      paymentMethods: [],
+    });
   }
 
   return NextResponse.json({
@@ -82,15 +90,16 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   await ensureSeeded();
-  const email = await resolveActiveCustomerEmail();
-  const user =
-    (await prisma.user.findUnique({ where: { email } })) ??
-    (await prisma.user.findUnique({
-      where: { email: "alex.rivera@zkart.global" },
-    }));
-
+  const session = await getCustomerSession();
+  let user = await prisma.user.findUnique({ where: { email: session.email } });
   if (!user) {
-    return NextResponse.json({ error: "Customer not found" }, { status: 404 });
+    user = await prisma.user.create({
+      data: {
+        email: session.email,
+        fullName: session.fullName,
+        role: "customer",
+      },
+    });
   }
 
   const body: unknown = await request.json();
@@ -156,14 +165,10 @@ export async function PATCH(request: Request) {
 export async function DELETE() {
   await ensureSeeded();
   const email = await resolveActiveCustomerEmail();
-  const user =
-    (await prisma.user.findUnique({ where: { email } })) ??
-    (await prisma.user.findUnique({
-      where: { email: "alex.rivera@zkart.global" },
-    }));
+  const user = await prisma.user.findUnique({ where: { email } });
 
   if (!user) {
-    return NextResponse.json({ error: "Customer not found" }, { status: 404 });
+    return NextResponse.json({ ok: true, avatarUrl: null });
   }
 
   await prisma.user.update({

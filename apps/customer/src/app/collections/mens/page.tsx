@@ -8,8 +8,8 @@ export default async function MensCollectionPage() {
   return (
     <CatalogBrowser
       products={products}
-      pageTitle="Men's Atelier Collection"
-      pageSubtitle="Precision Grade-5 titanium GMTs, forged carbon chronographs, and studio reference acoustics."
+      pageTitle="Men's Collection"
+      pageSubtitle="Products added to the Men's collection."
       initialCollection="mens"
       bannerGradient="from-slate-900 via-blue-900 to-indigo-950"
     />

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@zkart/core/prisma";
+import { getCustomerSession } from "@/lib/customer-auth";
 
 const AddressesPayloadSchema = z.object({
   addresses: z.array(
@@ -24,9 +25,16 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Invalid address book payload" }, { status: 400 });
   }
 
-  await prisma.user.update({
-    where: { email: "alex.rivera@zkart.global" },
-    data: { addressesJson: JSON.stringify(parsed.data.addresses) },
+  const session = await getCustomerSession();
+  await prisma.user.upsert({
+    where: { email: session.email },
+    update: { addressesJson: JSON.stringify(parsed.data.addresses) },
+    create: {
+      email: session.email,
+      fullName: session.fullName,
+      role: "customer",
+      addressesJson: JSON.stringify(parsed.data.addresses),
+    },
   });
 
   return NextResponse.json({ ok: true });

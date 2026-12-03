@@ -91,7 +91,7 @@ export function ProductsAdminClient({
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [title, setTitle] = useState("");
   const [sku, setSku] = useState("");
-  const [category, setCategory] = useState("Audio");
+  const [category, setCategory] = useState("");
   const [hsCode, setHsCode] = useState("8518.30.20");
   const [priceUsd, setPriceUsd] = useState("299");
   const [archetype, setArchetype] = useState<ModelArchetype>("smart-speaker");
@@ -678,18 +678,24 @@ export function ProductsAdminClient({
         {filtered.length === 0 ? (
           <div className="p-10 text-center text-xs">
             <p className="font-semibold text-[var(--ink-carbon)]">
-              No results found
+              {products.length === 0
+                ? "Catalog is empty"
+                : "No results found"}
             </p>
             <p className="mt-1 text-[var(--ink-slate)]">
-              Try removing some filters or broadening your search.
+              {products.length === 0
+                ? "Add a product or use Bulk Import to upload your own items and categories."
+                : "Try removing some filters or broadening your search."}
             </p>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-3 rounded bg-[var(--ink-carbon)] px-3.5 py-1.5 font-medium text-[var(--canvas-porcelain)]"
-            >
-              Clear all filters
-            </button>
+            {products.length > 0 && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-3 rounded bg-[var(--ink-carbon)] px-3.5 py-1.5 font-medium text-[var(--canvas-porcelain)]"
+              >
+                Clear all filters
+              </button>
+            )}
           </div>
         ) : viewMode === "table" ? (
           <div className="overflow-x-auto">

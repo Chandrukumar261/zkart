@@ -8,8 +8,8 @@ export default async function WomensCollectionPage() {
   return (
     <CatalogBrowser
       products={products}
-      pageTitle="Women's Atelier Collection"
-      pageSubtitle="Champagne rose-gold wireless acoustics, pearl ceramic petite GMTs, and warm architectural lighting."
+      pageTitle="Women's Collection"
+      pageSubtitle="Products added to the Women's collection."
       initialCollection="womens"
       bannerGradient="from-fuchsia-700 via-purple-700 to-indigo-900"
     />

@@ -11,7 +11,7 @@ export function ProductCreateForm() {
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [sku, setSku] = useState("");
-  const [category, setCategory] = useState("Audio");
+  const [category, setCategory] = useState("");
   const [priceUsd, setPriceUsd] = useState("299.00");
   const [hsCode, setHsCode] = useState("8518.30.20");
   const [originCountry, setOriginCountry] = useState("US");
@@ -150,18 +150,18 @@ export function ProductCreateForm() {
         </label>
 
         <label className="block space-y-1.5 text-xs">
-          <span className="font-medium text-[var(--ink-carbon)]">Category</span>
-          <select
+          <span className="font-medium text-[var(--ink-carbon)]">
+            Category <span className="text-[var(--status-danger)]">*</span>
+          </span>
+          <input
+            type="text"
+            required
+            aria-required="true"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full rounded-md border border-[var(--border-hairline)] bg-white px-3 py-2 text-sm"
-          >
-            <option value="Audio">Audio</option>
-            <option value="Lighting">Lighting</option>
-            <option value="Kitchen Hardware">Kitchen Hardware</option>
-            <option value="Timepieces">Timepieces</option>
-            <option value="Furniture">Furniture</option>
-          </select>
+            placeholder="Enter category name"
+            className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 text-sm"
+          />
         </label>
 
         <label className="block space-y-1.5 text-xs">

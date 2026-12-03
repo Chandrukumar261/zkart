@@ -27,7 +27,7 @@ export function SiteHeader() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [userName, setUserName] = useState<string>("Alex Rivera");
+  const [userName, setUserName] = useState<string>("Guest");
 
   useEffect(() => {
     if (!settingsOpen) return;

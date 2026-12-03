@@ -16,14 +16,14 @@ export default async function AccountSettingsPage() {
 
   const [user, orders] = await Promise.all([
     prisma.user.findUnique({ where: { email: session.email } }),
-    prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.order.findMany({
+      where: { customerEmail: session.email },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
   ]);
 
-  const activeUser =
-    user ??
-    (await prisma.user.findUnique({
-      where: { email: "alex.rivera@zkart.global" },
-    }));
+  const activeUser = user;
 
   const addresses: AddressItem[] = activeUser
     ? (JSON.parse(activeUser.addressesJson) as AddressItem[])

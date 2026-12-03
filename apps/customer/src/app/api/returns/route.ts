@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@zkart/core/prisma";
+import { getCustomerSession } from "@/lib/customer-auth";
 
 const CreateReturnSchema = z.object({
   orderNumber: z.string().min(4),
@@ -15,12 +16,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid return request" }, { status: 400 });
   }
 
+  const session = await getCustomerSession();
   const rmaNumber = `RMA-2026-${Math.floor(300 + Math.random() * 699)}`;
   const created = await prisma.returnRequest.create({
     data: {
       rmaNumber,
       orderNumber: parsed.data.orderNumber,
-      customerEmail: "alex.rivera@zkart.global",
+      customerEmail: session.email,
       reason: parsed.data.reason,
       resolution: parsed.data.resolution,
       status: "label_issued",

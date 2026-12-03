@@ -10,34 +10,34 @@ export default async function CollectionsDirectoryPage() {
   const collections = [
     {
       href: "/collections/new-arrivals",
-      title: "New Arrivals 2026",
-      badge: `${products.filter((p) => p.isNewArrival).length} fresh releases`,
+      title: "New Arrivals",
+      badge: `${products.filter((p) => p.isNewArrival).length} items`,
       description:
-        "Just-launched forged carbon watches, rose-gold studio acoustics, ceramic GMTs, and architectural task lighting.",
+        "Latest products added to your catalog.",
       gradient: "from-blue-600 via-indigo-600 to-violet-700",
     },
     {
       href: "/collections/mens",
-      title: "Men's Atelier",
-      badge: `${products.filter((p) => p.audience === "mens").length} curated pieces`,
+      title: "Men's Collection",
+      badge: `${products.filter((p) => p.audience === "mens").length} items`,
       description:
-        "Grade-5 titanium chronographs, forged carbon bezels, and planar magnetic studio monitors built for precision.",
+        "Products tagged for the Men's collection.",
       gradient: "from-slate-900 via-blue-900 to-indigo-950",
     },
     {
       href: "/collections/womens",
-      title: "Women's Atelier",
-      badge: `${products.filter((p) => p.audience === "womens").length} curated pieces`,
+      title: "Women's Collection",
+      badge: `${products.filter((p) => p.audience === "womens").length} items`,
       description:
-        "Champagne PVD rose-gold headphones, sintered pearl ceramic GMTs, and warm-dimming architectural lighting.",
+        "Products tagged for the Women's collection.",
       gradient: "from-fuchsia-700 via-purple-700 to-indigo-800",
     },
     {
       href: "/catalog",
-      title: "Unisex Studio & Living",
-      badge: `${products.length} total 3D listings`,
+      title: "All Catalog Products",
+      badge: `${products.length} items`,
       description:
-        "Dual-thermoblock espresso stations, omnidirectional 360° speakers, and dynamic elastomeric studio seating.",
+        "Browse every active product and category in your store.",
       gradient: "from-cyan-700 via-teal-700 to-emerald-800",
     },
   ];
@@ -47,13 +47,13 @@ export default async function CollectionsDirectoryPage() {
       <div className="bg-hero-gradient rounded-2xl p-8 text-white shadow-xl">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-indigo-100">
           <Sparkles className="h-3.5 w-3.5" />
-          Curated Global Collections
+          Store Collections
         </span>
         <h1 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-          Identify Every Product by Collection & Fit
+          Browse by Collection
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-200">
-          Explore seasonal New Arrivals, Men&apos;s Atelier, Women&apos;s Atelier, and Unisex Studio hardware — every item inspected in real-time 3D.
+          Explore New Arrivals, Men&apos;s, Women&apos;s, and all active store categories.
         </p>
       </div>
 

@@ -39,10 +39,10 @@ export async function getCustomerSession(): Promise<CustomerSessionContext> {
   }
 
   return {
-    userId: "usr_demo_global_01",
+    userId: "guest_shopper",
     clerkUserId: null,
-    email: "alex.rivera@zkart.global",
-    fullName: "Alex Rivera",
+    email: "guest@zkart.in",
+    fullName: "Guest Shopper",
     isClerkActive: clerkEnabled,
   };
 }

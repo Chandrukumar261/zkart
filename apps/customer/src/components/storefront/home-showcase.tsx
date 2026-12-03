@@ -15,7 +15,37 @@ export function HomeShowcase({ products }: { products: ProductDTO[] }) {
   const [addedToast, setAddedToast] = useState(false);
 
   if (!heroProduct) {
-    return null;
+    return (
+      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
+        <section className="bg-hero-gradient rounded-2xl border border-white/10 p-10 text-white shadow-xl sm:p-14">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-indigo-100">
+            <Sparkles className="h-3.5 w-3.5" />
+            Zkart Live Storefront
+          </span>
+          <h1 className="mt-4 font-display text-3xl font-bold sm:text-5xl">
+            Your Storefront Is Fresh &amp; Ready
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
+            No products or categories have been imported yet. Open your Admin Portal to add categories, publish products, or run Bulk Import.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              href="/catalog"
+              className="bg-brand-gradient inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold text-white shadow-sm"
+            >
+              Browse Catalog
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/collections"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/20"
+            >
+              View Collections
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   const activeFinish =
