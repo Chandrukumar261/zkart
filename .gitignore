@@ -26,3 +26,6 @@ generated
 tsconfig.tsbuildinfo
 next-env.d.ts
 *.log
+
+.vercel
+.env*

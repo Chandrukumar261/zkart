@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ensureSeeded } from "@zkart/core/catalog-repo";
-import { prisma } from "@zkart/core/prisma";
+import { ACTIVE_DB_BACKEND, prisma } from "@zkart/core/prisma";
 
 export async function GET() {
   await ensureSeeded();
@@ -10,8 +10,8 @@ export async function GET() {
   ]);
   return NextResponse.json({
     ok: true,
-    orm: "prisma@7.10.1",
-    database: "sqlite",
+    database: ACTIVE_DB_BACKEND,
+    projectId: process.env.FIREBASE_PROJECT_ID || "zkarts-in-store",
     counts: { products, orders },
   });
 }

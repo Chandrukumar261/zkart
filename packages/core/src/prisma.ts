@@ -4,6 +4,10 @@ import path from "node:path";
 import Database from "better-sqlite3";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../../../generated/client";
+import {
+  createFirestorePrismaClient,
+  isFirebaseConfigured,
+} from "./firestore-db";
 
 function findRepoRoot(): string {
   let dir = process.cwd();
@@ -204,19 +208,25 @@ function ensureSqliteSchema(url: string): void {
   }
 }
 
+export const ACTIVE_DB_BACKEND = isFirebaseConfigured()
+  ? "firebase-firestore"
+  : "sqlite-fallback";
+
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-function createPrismaClient(): PrismaClient {
+function createClient(): PrismaClient {
+  if (isFirebaseConfigured()) {
+    return createFirestorePrismaClient();
+  }
   const url = resolveSqliteUrl();
   ensureSqliteSchema(url);
   const adapter = new PrismaBetterSqlite3({ url });
   return new PrismaClient({ adapter });
 }
 
-export const prisma: PrismaClient =
-  globalForPrisma.prisma ?? createPrismaClient();
+export const prisma: PrismaClient = globalForPrisma.prisma ?? createClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: [
     "better-sqlite3",
     "@prisma/adapter-better-sqlite3",
+    "firebase-admin",
   ],
   webpack: (config) => {
     config.resolve.alias["@zkart/core"] = path.resolve(
