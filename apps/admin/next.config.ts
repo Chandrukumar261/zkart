@@ -3,6 +3,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
+  outputFileTracingExcludes: {
+    "*": [
+      ".next/lock",
+      "**/.next/lock",
+      ".next/cache/**",
+      "**/.next/cache/**",
+      ".git/**",
+      "dev.db*",
+      ".env*",
+    ],
+  },
   images: {
     unoptimized: true,
   },
