@@ -187,7 +187,7 @@ function resolveSqliteUrl(): string {
 }
 
 function ensureSqliteSchema(url: string): void {
-  if (!url.startsWith("file:")) return;
+  if (!url.startsWith("file:/tmp/")) return;
   const filePath = url.slice("file:".length);
   const rawDb = new Database(filePath);
   try {
