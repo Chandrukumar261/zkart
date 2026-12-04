@@ -66,6 +66,9 @@ CREATE TABLE IF NOT EXISTS "Product" (
   "originCountry" TEXT NOT NULL,
   "weightGrams" INTEGER NOT NULL,
   "priceUsdCents" INTEGER NOT NULL,
+  "compareAtUsdCents" INTEGER,
+  "imagesJson" TEXT NOT NULL DEFAULT '[]',
+  "tagsJson" TEXT NOT NULL DEFAULT '[]',
   "rating" REAL NOT NULL DEFAULT 4.8,
   "reviewCount" INTEGER NOT NULL DEFAULT 0,
   "isFeatured" BOOLEAN NOT NULL DEFAULT false,
@@ -171,6 +174,31 @@ CREATE TABLE IF NOT EXISTS "CustomerTelemetry" (
   "metadataJson" TEXT NOT NULL DEFAULT '{}',
   "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS "Category" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "name" TEXT NOT NULL,
+  "slug" TEXT NOT NULL,
+  "description" TEXT NOT NULL DEFAULT '',
+  "imageUrl" TEXT NOT NULL DEFAULT '',
+  "sortOrder" INTEGER NOT NULL DEFAULT 0,
+  "isActive" BOOLEAN NOT NULL DEFAULT true,
+  "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" DATETIME NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "Category_name_key" ON "Category"("name");
+CREATE UNIQUE INDEX IF NOT EXISTS "Category_slug_key" ON "Category"("slug");
+
+CREATE TABLE IF NOT EXISTS "StoreMenuItem" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "label" TEXT NOT NULL,
+  "href" TEXT NOT NULL,
+  "sortOrder" INTEGER NOT NULL DEFAULT 0,
+  "isVisible" BOOLEAN NOT NULL DEFAULT true,
+  "openInNewTab" BOOLEAN NOT NULL DEFAULT false,
+  "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" DATETIME NOT NULL
+);
 `;
 
 function resolveSqliteUrl(): string {
@@ -191,7 +219,7 @@ function resolveSqliteUrl(): string {
 }
 
 function ensureSqliteSchema(url: string): void {
-  if (!url.startsWith("file:/tmp/")) return;
+  if (!url.startsWith("file:")) return;
   const filePath = url.slice("file:".length);
   const rawDb = new Database(filePath);
   try {
@@ -202,7 +230,46 @@ function ensureSqliteSchema(url: string): void {
       .get();
     if (!exists) {
       rawDb.exec(BOOTSTRAP_DDL);
+      return;
     }
+    const cols = rawDb
+      .prepare("PRAGMA table_info('Product')")
+      .all() as Array<{ name: string }>;
+    const colNames = new Set(cols.map((c) => c.name));
+    if (!colNames.has("compareAtUsdCents")) {
+      rawDb.exec('ALTER TABLE "Product" ADD COLUMN "compareAtUsdCents" INTEGER;');
+    }
+    if (!colNames.has("imagesJson")) {
+      rawDb.exec(`ALTER TABLE "Product" ADD COLUMN "imagesJson" TEXT NOT NULL DEFAULT '[]';`);
+    }
+    if (!colNames.has("tagsJson")) {
+      rawDb.exec(`ALTER TABLE "Product" ADD COLUMN "tagsJson" TEXT NOT NULL DEFAULT '[]';`);
+    }
+    rawDb.exec(`
+      CREATE TABLE IF NOT EXISTS "Category" (
+        "id" TEXT NOT NULL PRIMARY KEY,
+        "name" TEXT NOT NULL,
+        "slug" TEXT NOT NULL,
+        "description" TEXT NOT NULL DEFAULT '',
+        "imageUrl" TEXT NOT NULL DEFAULT '',
+        "sortOrder" INTEGER NOT NULL DEFAULT 0,
+        "isActive" BOOLEAN NOT NULL DEFAULT true,
+        "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" DATETIME NOT NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS "Category_name_key" ON "Category"("name");
+      CREATE UNIQUE INDEX IF NOT EXISTS "Category_slug_key" ON "Category"("slug");
+      CREATE TABLE IF NOT EXISTS "StoreMenuItem" (
+        "id" TEXT NOT NULL PRIMARY KEY,
+        "label" TEXT NOT NULL,
+        "href" TEXT NOT NULL,
+        "sortOrder" INTEGER NOT NULL DEFAULT 0,
+        "isVisible" BOOLEAN NOT NULL DEFAULT true,
+        "openInNewTab" BOOLEAN NOT NULL DEFAULT false,
+        "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" DATETIME NOT NULL
+      );
+    `);
   } finally {
     rawDb.close();
   }

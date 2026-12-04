@@ -12,6 +12,10 @@ const ImportItemSchema = z.object({
   isNewArrival: z.boolean().default(true),
   hsCode: z.string().min(4).max(20).default("8518.30.20"),
   priceUsdCents: z.number().int().positive(),
+  compareAtUsdCents: z.number().int().positive().nullable().optional(),
+  images: z.array(z.string().min(1)).max(12).default([]),
+  tags: z.array(z.string().min(1).max(40)).max(50).default([]),
+  stockByHub: z.record(z.string().min(1), z.number().int().nonnegative()).optional(),
   archetype: z
     .enum([
       "headphones",
@@ -111,13 +115,24 @@ export async function POST(request: Request) {
           originCountry: "US",
           weightGrams: 1100,
           priceUsdCents: item.priceUsdCents,
+          compareAtUsdCents: item.compareAtUsdCents ?? null,
+          imagesJson: JSON.stringify(item.images ?? []),
+          tagsJson: JSON.stringify(
+            Array.from(
+              new Set(
+                (item.tags ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean),
+              ),
+            ),
+          ),
           threeDJson: JSON.stringify(threeD),
-          stockByHubJson: JSON.stringify({
-            "US-East": 20,
-            "EU-Central": 20,
-            "APAC-SG": 15,
-            "IN-MUM": 10,
-          }),
+          stockByHubJson: JSON.stringify(
+            item.stockByHub ?? {
+              "US-East": 20,
+              "EU-Central": 20,
+              "APAC-SG": 15,
+              "IN-MUM": 10,
+            },
+          ),
         },
       });
       importedCount += 1;

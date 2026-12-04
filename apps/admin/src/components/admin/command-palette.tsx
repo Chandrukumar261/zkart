@@ -19,6 +19,8 @@ const COMMANDS: PaletteCommand[] = [
   { id: "go-ai", label: "AI Copilot", section: "AI", href: "/ai", permission: "analytics:read" },
   { id: "go-telemetry", label: "Customer Activity", section: "Analytics", href: "/telemetry", permission: "analytics:read" },
   { id: "go-products", label: "Products", section: "Catalog", href: "/products", permission: "products:read" },
+  { id: "go-categories", label: "Categories", section: "Catalog", href: "/categories", permission: "products:read" },
+  { id: "go-store-menu", label: "Customer Menu Bar", section: "Storefront", href: "/store-menu", permission: "products:read" },
   { id: "new-product", label: "Add New Product", section: "Catalog", href: "/products/new", permission: "products:write" },
   { id: "go-orders", label: "Orders & Returns", section: "Sales", href: "/orders", permission: "orders:read" },
   { id: "go-inventory", label: "Inventory", section: "Stock", href: "/inventory", permission: "inventory:read" },

@@ -6,6 +6,13 @@ import { CommerceProvider } from "@/components/providers/commerce-provider";
 import { TelemetryTracker } from "@/components/providers/telemetry-tracker";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import {
+  DEFAULT_STORE_MENU_ITEMS,
+  listStoreMenuItems,
+} from "@zkart/core/catalog-repo";
+import type { StoreMenuItemDTO } from "@zkart/core/catalog-types";
+
+export const dynamic = "force-dynamic";
 
 const displayFont = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -25,12 +32,21 @@ export const metadata: Metadata = {
     "Worldwide 3D product commerce with interactive PBR configurators, Customer Portal, Admin OMS, and multi-gateway checkout.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  let initialMenuItems: StoreMenuItemDTO[];
+  try {
+    initialMenuItems = await listStoreMenuItems();
+  } catch {
+    initialMenuItems = DEFAULT_STORE_MENU_ITEMS.map((item, idx) => ({
+      id: `default-${idx}`,
+      ...item,
+    }));
+  }
 
   return (
     <html
@@ -49,7 +65,7 @@ export default function RootLayout({
               >
                 Skip to main content
               </a>
-              <SiteHeader />
+              <SiteHeader initialMenuItems={initialMenuItems} />
               <main id="main-content" className="flex-1">{children}</main>
               <SiteFooter />
             </div>

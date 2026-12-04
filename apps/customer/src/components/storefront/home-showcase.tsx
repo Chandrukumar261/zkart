@@ -103,11 +103,22 @@ export function HomeShowcase({ products }: { products: ProductDTO[] }) {
       <section className="bg-hero-gradient relative overflow-hidden rounded-2xl border border-white/10 p-6 text-white shadow-xl sm:p-10">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <Product3DViewer
-              title={heroProduct.title}
-              threeD={heroProduct.threeD}
-              selectedFinish={activeFinish}
-            />
+            {heroProduct.images?.[0] ? (
+              <div className="overflow-hidden rounded-xl border border-white/15 bg-black/20">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={heroProduct.images[0]}
+                  alt={heroProduct.title}
+                  className="h-80 w-full object-cover sm:h-96"
+                />
+              </div>
+            ) : (
+              <Product3DViewer
+                title={heroProduct.title}
+                threeD={heroProduct.threeD}
+                selectedFinish={activeFinish}
+              />
+            )}
           </div>
 
           <div className="space-y-6 lg:col-span-5">
@@ -285,12 +296,26 @@ export function HomeShowcase({ products }: { products: ProductDTO[] }) {
                     </span>
                   </div>
 
-                  <Product3DViewer
-                    title={product.title}
-                    threeD={product.threeD}
-                    selectedFinish={defaultFinish}
-                    compact
-                  />
+                  {product.images?.[0] ? (
+                    <Link
+                      href={`/products/${product.slug}`}
+                      className="block overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-white"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={product.images[0]}
+                        alt={product.title}
+                        className="h-56 w-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    </Link>
+                  ) : (
+                    <Product3DViewer
+                      title={product.title}
+                      threeD={product.threeD}
+                      selectedFinish={defaultFinish}
+                      compact
+                    />
+                  )}
 
                   <div className="mt-4 flex items-start justify-between gap-3">
                     <h3 className="font-display text-lg font-semibold text-[var(--ink-carbon)]">

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Eye, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
-import type { ProductDTO } from "@zkart/core/catalog-types";
+import type { CategoryDTO, ProductDTO } from "@zkart/core/catalog-types";
 import { useCommerce } from "@/components/providers/commerce-provider";
 import { formatFromUsdCents } from "@zkart/core/i18n";
 import { Product3DViewer } from "@zkart/core/three-viewer";
@@ -12,20 +12,26 @@ export type CollectionFilter = "all" | "new-arrivals" | "mens" | "womens" | "uni
 
 export function CatalogBrowser({
   products,
+  managedCategories = [],
   pageTitle = "Global Product Catalog",
   pageSubtitle,
   initialCollection = "all",
+  initialCategory = "All",
+  initialTag = "",
   bannerGradient = "from-slate-900 via-indigo-950 to-violet-950",
 }: {
   products: ProductDTO[];
+  managedCategories?: CategoryDTO[];
   pageTitle?: string;
   pageSubtitle?: string;
   initialCollection?: CollectionFilter;
+  initialCategory?: string;
+  initialTag?: string;
   bannerGradient?: string;
 }) {
   const { region, addToCart } = useCommerce();
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState(initialTag);
+  const [category, setCategory] = useState(initialCategory);
   const [collection, setCollection] = useState<CollectionFilter>(initialCollection);
   const [inHubOnly, setInHubOnly] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -33,9 +39,14 @@ export function CatalogBrowser({
   const [quickFinishIndex, setQuickFinishIndex] = useState(0);
 
   const categories = useMemo(() => {
-    const unique = Array.from(new Set(products.map((p) => p.category)));
+    const unique = Array.from(
+      new Set([
+        ...managedCategories.map((c) => c.name),
+        ...products.map((p) => p.category),
+      ]),
+    );
     return ["All", ...unique];
-  }, [products]);
+  }, [managedCategories, products]);
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
@@ -51,7 +62,8 @@ export function CatalogBrowser({
         p.title.toLowerCase().includes(q) ||
         p.subtitle.toLowerCase().includes(q) ||
         p.sku.toLowerCase().includes(q) ||
-        p.hsCode.toLowerCase().includes(q);
+        p.hsCode.toLowerCase().includes(q) ||
+        (p.tags ?? []).some((t) => t.toLowerCase().includes(q));
       const matchesHub =
         !inHubOnly || (p.stockByHub[region.defaultHub] ?? 0) > 0;
       return matchesCategory && matchesQuery && matchesHub;
@@ -240,12 +252,23 @@ export function CatalogBrowser({
                     </span>
                   </div>
 
-                  <Product3DViewer
-                    title={product.title}
-                    threeD={product.threeD}
-                    selectedFinish={finish}
-                    compact
-                  />
+                  {product.images?.[0] ? (
+                    <Link href={`/products/${product.slug}`} className="block overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={product.images[0]}
+                        alt={product.title}
+                        className="h-56 w-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    </Link>
+                  ) : (
+                    <Product3DViewer
+                      title={product.title}
+                      threeD={product.threeD}
+                      selectedFinish={finish}
+                      compact
+                    />
+                  )}
                   <div className="mt-4 flex items-baseline justify-between gap-2">
                     <h2 className="font-display text-lg font-semibold text-[var(--ink-carbon)]">
                       <Link
@@ -255,13 +278,34 @@ export function CatalogBrowser({
                         {product.title}
                       </Link>
                     </h2>
-                    <span className="tabular-nums text-sm font-bold text-[var(--ink-carbon)]">
-                      {formatFromUsdCents(product.priceUsdCents, region)}
-                    </span>
+                    <div className="text-right">
+                      <span className="tabular-nums text-sm font-bold text-[var(--ink-carbon)]">
+                        {formatFromUsdCents(product.priceUsdCents, region)}
+                      </span>
+                      {product.compareAtUsdCents && product.compareAtUsdCents > product.priceUsdCents && (
+                        <span className="ml-1.5 text-xs text-[var(--ink-slate)] line-through">
+                          {formatFromUsdCents(product.compareAtUsdCents, region)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <p className="mt-1 text-xs text-[var(--ink-slate)]">
                     {product.subtitle}
                   </p>
+                  {product.tags && product.tags.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {product.tags.slice(0, 4).map((tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setQuery(tag)}
+                          className="rounded-full bg-[var(--surface-stone)] px-2 py-0.5 text-[10px] font-medium text-[var(--ink-slate)] hover:text-[var(--ink-carbon)]"
+                        >
+                          #{tag}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-xs">

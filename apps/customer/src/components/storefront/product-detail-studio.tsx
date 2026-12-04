@@ -15,6 +15,10 @@ export function ProductDetailStudio({ product }: { product: ProductDTO }) {
   const [finishIndex, setFinishIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [mediaMode, setMediaMode] = useState<"photos" | "3d">(
+    product.images && product.images.length > 0 ? "photos" : "3d",
+  );
 
   const selectedFinish =
     product.threeD.finishes[finishIndex] ?? product.threeD.finishes[0];
@@ -76,11 +80,76 @@ export function ProductDetailStudio({ product }: { product: ProductDTO }) {
 
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
-          <Product3DViewer
-            title={product.title}
-            threeD={product.threeD}
-            selectedFinish={selectedFinish}
-          />
+          {product.images && product.images.length > 0 && (
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex rounded-md border border-[var(--border-hairline)] bg-white p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setMediaMode("photos")}
+                  className={`rounded px-3 py-1.5 font-semibold ${
+                    mediaMode === "photos"
+                      ? "bg-[var(--ink-carbon)] text-white"
+                      : "text-[var(--ink-slate)]"
+                  }`}
+                >
+                  Product Photos ({product.images.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMediaMode("3d")}
+                  className={`rounded px-3 py-1.5 font-semibold ${
+                    mediaMode === "3d"
+                      ? "bg-[var(--ink-carbon)] text-white"
+                      : "text-[var(--ink-slate)]"
+                  }`}
+                >
+                  Interactive 3D Studio
+                </button>
+              </div>
+            </div>
+          )}
+
+          {mediaMode === "photos" && product.images && product.images.length > 0 ? (
+            <div className="space-y-3">
+              <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={product.images[activeImageIdx] ?? product.images[0]}
+                  alt={product.title}
+                  className="h-[420px] w-full object-contain p-2"
+                />
+              </div>
+              {product.images.length > 1 && (
+                <div className="flex flex-wrap gap-2">
+                  {product.images.map((img, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setActiveImageIdx(i)}
+                      className={`overflow-hidden rounded-lg border-2 ${
+                        i === activeImageIdx
+                          ? "border-[var(--accent-cobalt)]"
+                          : "border-[var(--border-hairline)]"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img}
+                        alt={`${product.title} thumbnail ${i + 1}`}
+                        className="h-16 w-16 object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <Product3DViewer
+              title={product.title}
+              threeD={product.threeD}
+              selectedFinish={selectedFinish}
+            />
+          )}
 
           <div className="grid gap-4 border-t border-[var(--border-hairline)] pt-6 sm:grid-cols-3">
             {product.threeD.hotspots.map((hp) => (
@@ -111,15 +180,39 @@ export function ProductDetailStudio({ product }: { product: ProductDTO }) {
               {product.description}
             </p>
 
-            <div className="mt-5 flex items-baseline gap-3">
+            <div className="mt-5 flex flex-wrap items-baseline gap-3">
               <span className="tabular-nums text-2xl font-bold text-[var(--ink-carbon)]">
                 {formatFromUsdCents(unitPriceUsdCents, region)}
               </span>
+              {product.compareAtUsdCents && product.compareAtUsdCents > unitPriceUsdCents && (
+                <>
+                  <span className="tabular-nums text-sm text-[var(--ink-slate)] line-through">
+                    {formatFromUsdCents(product.compareAtUsdCents, region)}
+                  </span>
+                  <span className="rounded-full bg-[var(--status-success)]/15 px-2 py-0.5 text-xs font-bold text-[var(--status-success)]">
+                    {Math.round(((product.compareAtUsdCents - unitPriceUsdCents) / product.compareAtUsdCents) * 100)}% OFF
+                  </span>
+                </>
+              )}
               <span className="text-xs text-[var(--ink-slate)]">
                 + {formatFromUsdCents(estTaxCents + estDutyCents, region)} est.{" "}
                 {region.taxLabel} & duties
               </span>
             </div>
+
+            {product.tags && product.tags.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {product.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/catalog?tag=${encodeURIComponent(tag)}`}
+                    className="rounded-full border border-[var(--border-hairline)] bg-[var(--surface-stone)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-slate)] hover:border-[var(--accent-cobalt)] hover:text-[var(--ink-carbon)]"
+                  >
+                    #{tag}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="space-y-3">

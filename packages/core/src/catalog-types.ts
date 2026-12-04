@@ -53,6 +53,9 @@ export interface ProductDTO {
   originCountry: string;
   weightGrams: number;
   priceUsdCents: number;
+  compareAtUsdCents?: number | null;
+  images: string[];
+  tags: string[];
   rating: number;
   reviewCount: number;
   isFeatured: boolean;
@@ -61,6 +64,27 @@ export interface ProductDTO {
   isArchived?: boolean;
   threeD: Product3DConfig;
   stockByHub: Record<string, number>;
+  updatedAt?: string;
+}
+
+export interface CategoryDTO {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  imageUrl: string;
+  sortOrder: number;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export interface StoreMenuItemDTO {
+  id: string;
+  label: string;
+  href: string;
+  sortOrder: number;
+  isVisible: boolean;
+  openInNewTab: boolean;
   updatedAt?: string;
 }
 

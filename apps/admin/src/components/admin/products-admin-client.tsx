@@ -9,7 +9,9 @@ import {
   Box,
   Code2,
   Download,
+  FolderTree,
   LayoutGrid,
+  Menu,
   Pencil,
   RotateCcw,
   Search,
@@ -18,8 +20,18 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { ModelArchetype, ProductDTO } from "@zkart/core/catalog-types";
+import type {
+  CategoryDTO,
+  ModelArchetype,
+  ProductAudience,
+  ProductDTO,
+} from "@zkart/core/catalog-types";
 import { Product3DViewer } from "@zkart/core/three-viewer";
+import {
+  ImageUploadField,
+  StockHubInput,
+  TagUploadField,
+} from "@/components/admin/product-media-tags-fields";
 
 type SortField = "title" | "sku" | "price" | "stock";
 type SortDir = "asc" | "desc";
@@ -27,10 +39,12 @@ type Density = "compact" | "comfortable" | "spacious";
 
 export function ProductsAdminClient({
   initialProducts,
+  initialCategories = [],
   canWrite,
   canArchive,
 }: {
   initialProducts: ProductDTO[];
+  initialCategories?: CategoryDTO[];
   canWrite: boolean;
   canArchive: boolean;
 }) {
@@ -70,8 +84,15 @@ export function ProductsAdminClient({
   const [inspectProduct, setInspectProduct] = useState<ProductDTO | null>(null);
   const [editProduct, setEditProduct] = useState<ProductDTO | null>(null);
   const [editTitle, setEditTitle] = useState("");
+  const [editCategory, setEditCategory] = useState("");
+  const [editAudience, setEditAudience] = useState<ProductAudience>("unisex");
+  const [editIsNewArrival, setEditIsNewArrival] = useState(false);
   const [editHsCode, setEditHsCode] = useState("");
   const [editPriceUsd, setEditPriceUsd] = useState("");
+  const [editCompareAtUsd, setEditCompareAtUsd] = useState("");
+  const [editImages, setEditImages] = useState<string[]>([]);
+  const [editTags, setEditTags] = useState<string[]>([]);
+  const [editStockByHub, setEditStockByHub] = useState<Record<string, number>>({});
   const [confirmArchive, setConfirmArchive] = useState<{
     ids: string[];
     label: string;
@@ -98,8 +119,16 @@ export function ProductsAdminClient({
   const [busy, setBusy] = useState(false);
 
   const categories = useMemo(
-    () => ["All", ...Array.from(new Set(products.map((p) => p.category)))],
-    [products],
+    () => [
+      "All",
+      ...Array.from(
+        new Set([
+          ...initialCategories.map((c) => c.name),
+          ...products.map((p) => p.category),
+        ]),
+      ),
+    ],
+    [initialCategories, products],
   );
 
   const totalStock = (p: ProductDTO) =>
@@ -118,7 +147,8 @@ export function ProductsAdminClient({
           q &&
           !p.title.toLowerCase().includes(q) &&
           !p.sku.toLowerCase().includes(q) &&
-          !p.hsCode.toLowerCase().includes(q)
+          !p.hsCode.toLowerCase().includes(q) &&
+          !(p.tags ?? []).some((t) => t.toLowerCase().includes(q))
         ) {
           return false;
         }
@@ -221,21 +251,46 @@ export function ProductsAdminClient({
     setBusy(true);
     try {
       const priceUsdCents = Math.round(Number(editPriceUsd) * 100);
+      const mrpCentsRaw = editCompareAtUsd.trim()
+        ? Math.round(Number(editCompareAtUsd) * 100)
+        : null;
+      const compareAtUsdCents =
+        mrpCentsRaw && mrpCentsRaw > priceUsdCents ? mrpCentsRaw : null;
+
       const res = await fetch("/api/admin/products", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ids: [editProduct.id],
           title: editTitle,
+          category: editCategory,
+          audience: editAudience,
+          isNewArrival: editIsNewArrival,
           hsCode: editHsCode,
           priceUsdCents,
+          compareAtUsdCents,
+          images: editImages,
+          tags: editTags,
+          stockByHub: editStockByHub,
         }),
       });
       if (res.ok) {
         setProducts((prev) =>
           prev.map((p) =>
             p.id === editProduct.id
-              ? { ...p, title: editTitle, hsCode: editHsCode, priceUsdCents }
+              ? {
+                  ...p,
+                  title: editTitle,
+                  category: editCategory,
+                  audience: editAudience,
+                  isNewArrival: editIsNewArrival,
+                  hsCode: editHsCode,
+                  priceUsdCents,
+                  compareAtUsdCents,
+                  images: editImages,
+                  tags: editTags,
+                  stockByHub: editStockByHub,
+                }
               : p,
           ),
         );
@@ -284,6 +339,33 @@ export function ProductsAdminClient({
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/categories"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-white px-3 py-1.5 font-semibold text-[var(--ink-carbon)] hover:bg-[var(--surface-stone)]"
+          >
+            <FolderTree className="h-3.5 w-3.5 text-[var(--accent-cobalt)]" />
+            Manage Categories ({initialCategories.length})
+          </Link>
+          <Link
+            href="/store-menu"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-white px-3 py-1.5 font-semibold text-[var(--ink-carbon)] hover:bg-[var(--surface-stone)]"
+          >
+            <Menu className="h-3.5 w-3.5 text-[var(--accent-violet)]" />
+            Customer Menu Bar (Add / Remove Links)
+          </Link>
+        </div>
+        {canWrite && (
+          <Link
+            href="/products/new"
+            className="bg-brand-gradient rounded-md px-3.5 py-1.5 font-semibold text-white shadow-sm hover:opacity-95"
+          >
+            + Add Product (Image, Price, Stock, Tags)
+          </Link>
+        )}
+      </div>
+
       <div className="rounded-lg border border-[var(--border-hairline)] bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[220px]">
@@ -796,23 +878,56 @@ export function ProductsAdminClient({
                       />
                     </td>
                     <td className={`text-left ${rowPadClass}`}>
-                      <p className="font-semibold text-[var(--ink-carbon)]">
-                        <Link
-                          href={`/products/${p.id}`}
-                          className="hover:text-[var(--accent-cobalt)] hover:underline"
-                        >
-                          {p.title}
-                        </Link>{" "}
-                        {p.isArchived && (
-                          <span className="ml-1 rounded bg-[var(--surface-stone)] px-1.5 py-0.5 text-[10px]">
-                            Archived
+                      <div className="flex items-start gap-3">
+                        {p.images?.[0] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={p.images[0]}
+                            alt={p.title}
+                            className="h-11 w-11 shrink-0 rounded-md border border-[var(--border-hairline)] object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[var(--surface-stone)] text-[10px] font-bold text-[var(--ink-slate)]">
+                            3D
                           </span>
                         )}
-                      </p>
-                      <p className="text-[var(--ink-slate)]">
-                        {p.category} · {p.audience ?? "unisex"}
-                        {p.isNewArrival ? " · New Arrival" : ""}
-                      </p>
+                        <div>
+                          <p className="font-semibold text-[var(--ink-carbon)]">
+                            <Link
+                              href={`/products/${p.id}`}
+                              className="hover:text-[var(--accent-cobalt)] hover:underline"
+                            >
+                              {p.title}
+                            </Link>{" "}
+                            {p.isArchived && (
+                              <span className="ml-1 rounded bg-[var(--surface-stone)] px-1.5 py-0.5 text-[10px]">
+                                Archived
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-[var(--ink-slate)]">
+                            {p.category} · {p.audience ?? "unisex"}
+                            {p.isNewArrival ? " · New Arrival" : ""}
+                          </p>
+                          {p.tags && p.tags.length > 0 && (
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {p.tags.slice(0, 3).map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="rounded bg-[var(--accent-cobalt)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-cobalt)]"
+                                >
+                                  #{tag}
+                                </span>
+                              ))}
+                              {p.tags.length > 3 && (
+                                <span className="text-[10px] text-[var(--ink-slate)]">
+                                  +{p.tags.length - 3}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                       {devMode && (
                         <pre className="mt-1.5 max-w-sm overflow-x-auto rounded bg-[var(--surface-stone)] p-2 font-mono text-[10px]">
                           {JSON.stringify(
@@ -821,6 +936,7 @@ export function ProductsAdminClient({
                               slug: p.slug,
                               audience: p.audience,
                               archetype: p.threeD.archetype,
+                              tags: p.tags,
                             },
                             null,
                             0,
@@ -835,7 +951,12 @@ export function ProductsAdminClient({
                       </p>
                     </td>
                     <td className={`text-right font-mono tabular-nums ${rowPadClass}`}>
-                      ${(p.priceUsdCents / 100).toFixed(2)}
+                      <p>${(p.priceUsdCents / 100).toFixed(2)}</p>
+                      {p.compareAtUsdCents && p.compareAtUsdCents > p.priceUsdCents && (
+                        <p className="text-[10px] text-[var(--ink-slate)] line-through">
+                          ${(p.compareAtUsdCents / 100).toFixed(2)}
+                        </p>
+                      )}
                     </td>
                     <td className={`text-right font-mono tabular-nums ${rowPadClass}`}>
                       {totalStock(p)}
@@ -857,8 +978,19 @@ export function ProductsAdminClient({
                             onClick={() => {
                               setEditProduct(p);
                               setEditTitle(p.title);
+                              setEditCategory(p.category);
+                              setEditAudience(p.audience ?? "unisex");
+                              setEditIsNewArrival(Boolean(p.isNewArrival));
                               setEditHsCode(p.hsCode);
                               setEditPriceUsd((p.priceUsdCents / 100).toFixed(2));
+                              setEditCompareAtUsd(
+                                p.compareAtUsdCents
+                                  ? (p.compareAtUsdCents / 100).toFixed(2)
+                                  : "",
+                              );
+                              setEditImages(p.images ?? []);
+                              setEditTags(p.tags ?? []);
+                              setEditStockByHub(p.stockByHub ?? {});
                             }}
                             className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] px-2 py-1 hover:bg-[var(--surface-stone)]"
                             title="Edit product"
@@ -1057,7 +1189,7 @@ export function ProductsAdminClient({
         <div className="fixed inset-0 z-40 flex justify-end bg-black/40">
           <form
             onSubmit={handleEditSave}
-            className="flex h-full w-full max-w-md flex-col justify-between border-l border-[var(--border-hairline)] bg-white p-6 shadow-xl"
+            className="flex h-full w-full max-w-xl flex-col justify-between overflow-y-auto border-l border-[var(--border-hairline)] bg-white p-6 shadow-xl"
           >
             <div className="space-y-4">
               <div className="flex items-start justify-between border-b border-[var(--border-hairline)] pb-3">
@@ -1084,54 +1216,99 @@ export function ProductsAdminClient({
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className={`w-full rounded border px-3 py-2 text-sm ${
-                    editTitle !== editProduct.title
-                      ? "border-l-4 border-l-[var(--accent-cobalt)] border-[var(--border-hairline)]"
-                      : "border-[var(--border-hairline)]"
-                  }`}
+                  className="w-full rounded border border-[var(--border-hairline)] px-3 py-2 text-sm"
                 />
               </label>
 
-              <label className="block space-y-1 text-xs">
-                <span className="font-medium">HS Code</span>
-                <input
-                  required
-                  value={editHsCode}
-                  onChange={(e) => setEditHsCode(e.target.value)}
-                  className={`w-full rounded border px-3 py-2 font-mono text-sm ${
-                    editHsCode !== editProduct.hsCode
-                      ? "border-l-4 border-l-[var(--accent-cobalt)] border-[var(--border-hairline)]"
-                      : "border-[var(--border-hairline)]"
-                  }`}
-                />
-              </label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block space-y-1 text-xs">
+                  <span className="font-medium">Category</span>
+                  <input
+                    required
+                    list="quick-edit-cats"
+                    value={editCategory}
+                    onChange={(e) => setEditCategory(e.target.value)}
+                    className="w-full rounded border border-[var(--border-hairline)] px-3 py-2 text-sm"
+                  />
+                  <datalist id="quick-edit-cats">
+                    {initialCategories.map((c) => (
+                      <option key={c.id} value={c.name} />
+                    ))}
+                  </datalist>
+                </label>
 
-              <label className="block space-y-1 text-xs">
-                <span className="font-medium">Base USD Price</span>
-                <input
-                  required
-                  type="number"
-                  step="0.01"
-                  value={editPriceUsd}
-                  onChange={(e) => setEditPriceUsd(e.target.value)}
-                  className={`w-full rounded border px-3 py-2 font-mono text-sm ${
-                    Math.round(Number(editPriceUsd) * 100) !==
-                    editProduct.priceUsdCents
-                      ? "border-l-4 border-l-[var(--accent-cobalt)] border-[var(--border-hairline)]"
-                      : "border-[var(--border-hairline)]"
-                  }`}
-                />
-              </label>
+                <label className="block space-y-1 text-xs">
+                  <span className="font-medium">Collection / Audience</span>
+                  <select
+                    value={editAudience}
+                    onChange={(e) => setEditAudience(e.target.value as ProductAudience)}
+                    className="w-full rounded border border-[var(--border-hairline)] bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="unisex">Unisex / General</option>
+                    <option value="mens">Men&apos;s</option>
+                    <option value="womens">Women&apos;s</option>
+                  </select>
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-medium">Selling Price (USD)</span>
+                  <input
+                    required
+                    type="number"
+                    step="0.01"
+                    value={editPriceUsd}
+                    onChange={(e) => setEditPriceUsd(e.target.value)}
+                    className="w-full rounded border border-[var(--border-hairline)] px-3 py-2 font-mono text-sm"
+                  />
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-medium">MRP / Compare-at Price (USD)</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={editCompareAtUsd}
+                    onChange={(e) => setEditCompareAtUsd(e.target.value)}
+                    placeholder="Optional"
+                    className="w-full rounded border border-[var(--border-hairline)] px-3 py-2 font-mono text-sm"
+                  />
+                </label>
+
+                <label className="block space-y-1 text-xs">
+                  <span className="font-medium">HS Code</span>
+                  <input
+                    required
+                    value={editHsCode}
+                    onChange={(e) => setEditHsCode(e.target.value)}
+                    className="w-full rounded border border-[var(--border-hairline)] px-3 py-2 font-mono text-sm"
+                  />
+                </label>
+
+                <label className="flex items-center gap-2 pt-5 text-xs font-medium">
+                  <input
+                    type="checkbox"
+                    checked={editIsNewArrival}
+                    onChange={(e) => setEditIsNewArrival(e.target.checked)}
+                  />
+                  Show in New Arrivals
+                </label>
+              </div>
+
+              <StockHubInput stockByHub={editStockByHub} onChange={setEditStockByHub} />
+
+              <ImageUploadField images={editImages} onChange={setEditImages} />
+
+              <TagUploadField tags={editTags} onChange={setEditTags} />
 
               <Link
                 href={`/products/${editProduct.id}`}
                 className="inline-block text-xs font-medium text-[var(--accent-cobalt)] hover:underline"
               >
-                Open full product page (duplicate & danger zone)
+                Open full product page (duplicate &amp; danger zone)
               </Link>
             </div>
 
-            <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
+            <div className="mt-6 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
               <button
                 type="button"
                 onClick={() => setEditProduct(null)}
@@ -1141,16 +1318,10 @@ export function ProductsAdminClient({
               </button>
               <button
                 type="submit"
-                disabled={
-                  busy ||
-                  (editTitle === editProduct.title &&
-                    editHsCode === editProduct.hsCode &&
-                    Math.round(Number(editPriceUsd) * 100) ===
-                      editProduct.priceUsdCents)
-                }
-                className="rounded bg-[var(--accent-cobalt)] px-4 py-2 text-xs font-medium text-white disabled:opacity-40"
+                disabled={busy}
+                className="bg-brand-gradient rounded px-4 py-2 text-xs font-semibold text-white disabled:opacity-40"
               >
-                Save changes
+                {busy ? "Saving…" : "Save changes"}
               </button>
             </div>
           </form>

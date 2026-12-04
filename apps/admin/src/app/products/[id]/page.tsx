@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@zkart/core/prisma";
-import { ensureSeeded } from "@zkart/core/catalog-repo";
-import type { Product3DConfig, ProductDTO } from "@zkart/core/catalog-types";
+import {
+  ensureSeeded,
+  listCategories,
+  mapRowToProduct,
+} from "@zkart/core/catalog-repo";
 import { hasPermission, requireAdminPage } from "@/lib/admin-auth";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ProductDetailAdmin } from "@/components/admin/product-detail-admin";
@@ -19,38 +22,20 @@ export default async function AdminProductDetailPage({
   await ensureSeeded();
 
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const row = await prisma.product.findUnique({ where: { id } });
+  const [row, categories] = await Promise.all([
+    prisma.product.findUnique({ where: { id } }),
+    listCategories({ includeInactive: true }),
+  ]);
   if (!row) {
     notFound();
   }
 
-  const product: ProductDTO = {
-    id: row.id,
-    slug: row.slug,
-    sku: row.sku,
-    title: row.title,
-    subtitle: row.subtitle,
-    description: row.description,
-    category: row.category,
-    hsCode: row.hsCode,
-    originCountry: row.originCountry,
-    weightGrams: row.weightGrams,
-    priceUsdCents: row.priceUsdCents,
-    rating: row.rating,
-    reviewCount: row.reviewCount,
-    isFeatured: row.isFeatured,
-    has3D: row.has3D,
-    hasAR: row.hasAR,
-    isArchived: row.isArchived,
-    threeD: JSON.parse(row.threeDJson) as Product3DConfig,
-    stockByHub: JSON.parse(row.stockByHubJson) as Record<string, number>,
-    updatedAt: row.updatedAt.toISOString(),
-  };
+  const product = mapRowToProduct(row);
 
   return (
     <AdminShell
       title={product.title}
-      subtitle={`Manage SKU ${product.sku}, international HS customs metadata, and 3D assets.`}
+      subtitle={`Manage SKU ${product.sku}, pricing, stock, images, tags, and 3D assets.`}
       staffEmail={session.email}
       staffName={session.fullName}
       role={session.role}
@@ -58,6 +43,7 @@ export default async function AdminProductDetailPage({
     >
       <ProductDetailAdmin
         product={product}
+        categories={categories}
         canWrite={hasPermission(session, "products:write")}
         canArchive={hasPermission(session, "products:archive")}
         justCreated={query.created === "1"}

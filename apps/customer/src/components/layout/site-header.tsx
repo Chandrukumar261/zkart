@@ -16,11 +16,16 @@ import {
   User,
 } from "lucide-react";
 import { useCommerce } from "@/components/providers/commerce-provider";
+import type { StoreMenuItemDTO } from "@zkart/core/catalog-types";
 import { REGIONS, type LocaleCode } from "@zkart/core/i18n";
 import { ThemeModeSwitcher } from "@zkart/core/theme-mode";
 import { BagDrawer } from "@/components/storefront/bag-drawer";
 
-export function SiteHeader() {
+export function SiteHeader({
+  initialMenuItems = [],
+}: {
+  initialMenuItems?: StoreMenuItemDTO[];
+}) {
   const pathname = usePathname();
   const { locale, region, strings, setLocale, bagCount } = useCommerce();
   const [bagOpen, setBagOpen] = useState(false);
@@ -28,6 +33,7 @@ export function SiteHeader() {
   const settingsRef = useRef<HTMLDivElement>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [userName, setUserName] = useState<string>("Guest");
+  const [menuItems, setMenuItems] = useState<StoreMenuItemDTO[]>(initialMenuItems);
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -82,14 +88,44 @@ export function SiteHeader() {
     };
   }, []);
 
-  const navItems = [
-    { href: "/collections/new-arrivals", label: "New Arrivals" },
-    { href: "/collections/mens", label: "Men's" },
-    { href: "/collections/womens", label: "Women's" },
-    { href: "/collections", label: "Collections" },
-    { href: "/catalog", label: strings.navCatalog },
-    { href: "/account", label: "Portal" },
-  ];
+  useEffect(() => {
+    let active = true;
+    const loadMenu = async () => {
+      try {
+        const res = await fetch("/api/menu", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as StoreMenuItemDTO[];
+        if (active && Array.isArray(data)) {
+          setMenuItems(data);
+        }
+      } catch {
+        // Ignore transient menu refresh failures
+      }
+    };
+    loadMenu();
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  const navItems =
+    menuItems.length > 0
+      ? menuItems
+          .filter((item) => item.isVisible)
+          .map((item) => ({
+            id: item.id,
+            href: item.href,
+            label: item.href === "/catalog" && item.label === "Catalog" ? strings.navCatalog : item.label,
+            openInNewTab: item.openInNewTab,
+          }))
+      : [
+          { id: "new-arrivals", href: "/collections/new-arrivals", label: "New Arrivals", openInNewTab: false },
+          { id: "mens", href: "/collections/mens", label: "Men's", openInNewTab: false },
+          { id: "womens", href: "/collections/womens", label: "Women's", openInNewTab: false },
+          { id: "collections", href: "/collections", label: "Collections", openInNewTab: false },
+          { id: "catalog", href: "/catalog", label: strings.navCatalog, openInNewTab: false },
+          { id: "account", href: "/account", label: "Portal", openInNewTab: false },
+        ];
 
   const initials = userName
     .split(" ")
@@ -125,8 +161,10 @@ export function SiteHeader() {
                     pathname.startsWith(item.href));
                 return (
                   <Link
-                    key={item.href}
+                    key={item.id ?? item.href}
                     href={item.href}
+                    target={item.openInNewTab ? "_blank" : undefined}
+                    rel={item.openInNewTab ? "noopener noreferrer" : undefined}
                     className={`whitespace-nowrap px-1 py-1 text-sm font-bold tracking-wide transition-colors ${
                       active
                         ? "text-[var(--accent-cobalt)] underline decoration-[var(--accent-violet)] decoration-2 underline-offset-8"
@@ -274,8 +312,10 @@ export function SiteHeader() {
             <div className="flex flex-wrap items-center gap-5 lg:hidden">
               {navItems.map((item) => (
                 <Link
-                  key={item.href}
+                  key={item.id ?? item.href}
                   href={item.href}
+                  target={item.openInNewTab ? "_blank" : undefined}
+                  rel={item.openInNewTab ? "noopener noreferrer" : undefined}
                   className="whitespace-nowrap text-xs font-bold tracking-wide text-white hover:underline"
                 >
                   {item.label}

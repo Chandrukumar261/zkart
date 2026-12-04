@@ -1,48 +1,100 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@zkart/core/prisma";
-import { listProducts } from "@zkart/core/catalog-repo";
+import { listProducts, mapRowToProduct } from "@zkart/core/catalog-repo";
 import type { ModelArchetype, Product3DConfig } from "@zkart/core/catalog-types";
 import { requireAdminApi } from "@/lib/admin-auth";
 
+const StockByHubSchema = z.record(z.string().min(1), z.number().int().nonnegative());
+
 const CreateProductSchema = z.object({
   title: z.string().min(2).max(120),
-  subtitle: z.string().min(2).max(180).optional(),
-  description: z.string().min(4).max(1500).optional(),
+  subtitle: z.string().max(180).optional(),
+  description: z.string().max(2500).optional(),
   sku: z.string().min(3).max(40),
-  category: z.string().min(2).max(60),
-  hsCode: z.string().min(4).max(20),
-  originCountry: z.string().min(2).max(4).default("US"),
-  weightGrams: z.number().int().positive().default(1200),
+  category: z.string().min(1).max(60),
+  audience: z.enum(["mens", "womens", "unisex"]).default("unisex"),
+  isNewArrival: z.boolean().default(true),
+  hsCode: z.string().min(2).max(20).default("6205.20.00"),
+  originCountry: z.string().min(2).max(4).default("IN"),
+  weightGrams: z.number().int().positive().default(500),
   priceUsdCents: z.number().int().positive(),
+  compareAtUsdCents: z.number().int().positive().nullable().optional(),
+  images: z.array(z.string().min(1)).max(12).default([]),
+  tags: z.array(z.string().min(1).max(40)).max(50).default([]),
+  stockByHub: StockByHubSchema.optional(),
   isFeatured: z.boolean().default(false),
-  archetype: z.enum([
-    "headphones",
-    "desk-lamp",
-    "smart-speaker",
-    "espresso-machine",
-    "chronograph-watch",
-    "ergonomic-chair",
-  ]),
+  archetype: z
+    .enum([
+      "headphones",
+      "desk-lamp",
+      "smart-speaker",
+      "espresso-machine",
+      "chronograph-watch",
+      "ergonomic-chair",
+    ])
+    .default("smart-speaker"),
 });
 
 const PatchProductSchema = z.object({
   ids: z.array(z.string().min(1)).min(1),
   isArchived: z.boolean().optional(),
   title: z.string().min(2).max(120).optional(),
-  subtitle: z.string().min(2).max(180).optional(),
-  description: z.string().min(4).max(1500).optional(),
-  category: z.string().min(2).max(60).optional(),
-  hsCode: z.string().min(4).max(20).optional(),
+  subtitle: z.string().max(180).optional(),
+  description: z.string().max(2500).optional(),
+  category: z.string().min(1).max(60).optional(),
+  audience: z.enum(["mens", "womens", "unisex"]).optional(),
+  isNewArrival: z.boolean().optional(),
+  hsCode: z.string().min(2).max(20).optional(),
   originCountry: z.string().min(2).max(4).optional(),
   weightGrams: z.number().int().positive().optional(),
   priceUsdCents: z.number().int().positive().optional(),
+  compareAtUsdCents: z.number().int().positive().nullable().optional(),
+  images: z.array(z.string().min(1)).max(12).optional(),
+  tags: z.array(z.string().min(1).max(40)).max(50).optional(),
+  stockByHub: StockByHubSchema.optional(),
   isFeatured: z.boolean().optional(),
 });
 
 const DeleteProductSchema = z.object({
   ids: z.array(z.string().min(1)).min(1),
 });
+
+function sanitizeTags(tags: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of tags) {
+    const clean = raw.trim().toLowerCase();
+    if (!clean || seen.has(clean)) continue;
+    seen.add(clean);
+    out.push(clean);
+  }
+  return out;
+}
+
+async function ensureCategoryExists(categoryName: string) {
+  const trimmed = categoryName.trim();
+  if (!trimmed) return;
+  const slug =
+    trimmed
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") || `cat-${Date.now().toString(36)}`;
+  const existingByName = await prisma.category.findUnique({ where: { name: trimmed } });
+  if (existingByName) return;
+  const existingBySlug = await prisma.category.findUnique({ where: { slug } });
+  if (existingBySlug) return;
+  await prisma.category.create({
+    data: {
+      name: trimmed,
+      slug,
+      description: "",
+      imageUrl: "",
+      sortOrder: 0,
+      isActive: true,
+    },
+  });
+}
 
 export async function GET() {
   const auth = await requireAdminApi("products:read");
@@ -72,18 +124,26 @@ export async function POST(request: Request) {
       description,
       sku,
       category,
+      audience,
+      isNewArrival,
       hsCode,
       originCountry,
       weightGrams,
       priceUsdCents,
+      compareAtUsdCents,
+      images,
+      tags,
+      stockByHub: rawStockByHub,
       isFeatured,
       archetype,
     } = parsed.data;
 
-    const slugBase = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+    const cleanTags = sanitizeTags(tags);
+    const slugBase =
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "") || "product";
     const slug = `${slugBase}-${Date.now().toString(36).slice(-4)}`;
 
     const threeD: Product3DConfig = {
@@ -96,58 +156,75 @@ export async function POST(request: Request) {
       hotspots: [
         {
           id: "hs-primary",
-          label: "Precision Housing",
-          detail: "Machined enclosure engineered for international shipping.",
+          label: "Studio Craftsmanship",
+          detail: "Configured for global multi-hub fulfillment.",
           position: [0.45, 0.35, 0.25],
         },
       ],
       finishes: [
         {
           id: "anodized-carbon",
-          name: "Anodized Carbon",
+          name: "Default Edition",
           primaryColor: "#26292e",
           secondaryColor: "#52525b",
           accentColor: "#1d4ed8",
           metalness: 0.72,
           roughness: 0.32,
           priceDeltaCents: 0,
-          skuSuffix: "CRB",
+          skuSuffix: "STD",
         },
         {
           id: "mineral-silver",
-          name: "Mineral Silver",
+          name: "Signature Finish",
           primaryColor: "#cbd5e1",
           secondaryColor: "#334155",
           accentColor: "#1d4ed8",
           metalness: 0.85,
           roughness: 0.24,
-          priceDeltaCents: 2000,
-          skuSuffix: "SLV",
+          priceDeltaCents: 0,
+          skuSuffix: "SIG",
         },
       ],
     };
 
-    const stockByHub = {
-      "US-East": 25,
-      "EU-Central": 20,
-      "APAC-SG": 15,
-      "IN-MUM": 10,
-    };
+    const stockByHub: Record<string, number> = rawStockByHub && Object.keys(rawStockByHub).length > 0
+      ? rawStockByHub
+      : {
+          "US-East": 10,
+          "EU-Central": 10,
+          "APAC-SG": 10,
+          "IN-MUM": 25,
+        };
+
+    const collectionTag =
+      audience === "mens"
+        ? "atelier-mens"
+        : audience === "womens"
+          ? "atelier-womens"
+          : "studio-core";
+
+    await ensureCategoryExists(category);
 
     const created = await prisma.product.create({
       data: {
         slug,
         sku: sku.trim().toUpperCase(),
         title: title.trim(),
-        subtitle: subtitle?.trim() || `Global ${category} hardware edition`,
+        subtitle: subtitle?.trim() || `${category.trim()} · ${audience}`,
         description:
           description?.trim() ||
-          `${title.trim()} configured for international fulfillment under HS ${hsCode}.`,
+          `${title.trim()} available in ${category.trim()}.`,
         category: category.trim(),
+        audience,
+        collectionTag,
+        isNewArrival,
         hsCode: hsCode.trim(),
         originCountry: originCountry.trim().toUpperCase(),
         weightGrams,
         priceUsdCents,
+        compareAtUsdCents: compareAtUsdCents ?? null,
+        imagesJson: JSON.stringify(images),
+        tagsJson: JSON.stringify(cleanTags),
         isFeatured,
         has3D: true,
         hasAR: true,
@@ -163,35 +240,11 @@ export async function POST(request: Request) {
         actorRole: auth.session.role,
         action: "products:create",
         resource: created.sku,
-        detail: `Created '${created.title}' ($${(created.priceUsdCents / 100).toFixed(2)})`,
+        detail: `Created '${created.title}' ($${(created.priceUsdCents / 100).toFixed(2)}) in ${created.category}`,
       },
     });
 
-    return NextResponse.json(
-      {
-        id: created.id,
-        slug: created.slug,
-        sku: created.sku,
-        title: created.title,
-        subtitle: created.subtitle,
-        description: created.description,
-        category: created.category,
-        hsCode: created.hsCode,
-        originCountry: created.originCountry,
-        weightGrams: created.weightGrams,
-        priceUsdCents: created.priceUsdCents,
-        rating: created.rating,
-        reviewCount: created.reviewCount,
-        isFeatured: created.isFeatured,
-        has3D: created.has3D,
-        hasAR: created.hasAR,
-        isArchived: created.isArchived,
-        threeD,
-        stockByHub,
-        updatedAt: created.updatedAt.toISOString(),
-      },
-      { status: 201 },
-    );
+    return NextResponse.json(mapRowToProduct(created), { status: 201 });
   } catch {
     return NextResponse.json(
       { error: "Unable to create product (SKU may already exist)" },
@@ -215,12 +268,32 @@ export async function PATCH(request: Request) {
   const auth = await requireAdminApi(requiredPerm);
   if (!auth.ok) return auth.response;
 
-  const { ids, ...fields } = parsed.data;
+  const { ids, images, tags, stockByHub, ...fields } = parsed.data;
   const updateData: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(fields)) {
     if (v !== undefined) {
       updateData[k] = v;
     }
+  }
+  if (fields.category) {
+    await ensureCategoryExists(fields.category);
+  }
+  if (fields.audience) {
+    updateData.collectionTag =
+      fields.audience === "mens"
+        ? "atelier-mens"
+        : fields.audience === "womens"
+          ? "atelier-womens"
+          : "studio-core";
+  }
+  if (images !== undefined) {
+    updateData.imagesJson = JSON.stringify(images);
+  }
+  if (tags !== undefined) {
+    updateData.tagsJson = JSON.stringify(sanitizeTags(tags));
+  }
+  if (stockByHub !== undefined) {
+    updateData.stockByHubJson = JSON.stringify(stockByHub);
   }
 
   if (Object.keys(updateData).length === 0) {
