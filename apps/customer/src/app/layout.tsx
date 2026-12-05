@@ -42,10 +42,7 @@ export default async function RootLayout({
   try {
     initialMenuItems = await listStoreMenuItems();
   } catch {
-    initialMenuItems = DEFAULT_STORE_MENU_ITEMS.map((item, idx) => ({
-      id: `default-${idx}`,
-      ...item,
-    }));
+    initialMenuItems = DEFAULT_STORE_MENU_ITEMS.map((item) => ({ ...item }));
   }
 
   return (

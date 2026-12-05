@@ -66,7 +66,11 @@ export async function POST(request: Request) {
   if (resetCheck.success) {
     await prisma.storeMenuItem.deleteMany();
     for (const item of DEFAULT_STORE_MENU_ITEMS) {
-      await prisma.storeMenuItem.create({ data: item });
+      await prisma.storeMenuItem.upsert({
+        where: { id: item.id },
+        update: item,
+        create: item,
+      });
     }
     await prisma.auditLog.create({
       data: {

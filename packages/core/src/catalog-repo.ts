@@ -11,6 +11,7 @@ let seedPromise: Promise<void> | null = null;
 let menuSeedPromise: Promise<void> | null = null;
 
 export const DEFAULT_STORE_MENU_ITEMS: Array<{
+  id: string;
   label: string;
   href: string;
   sortOrder: number;
@@ -18,6 +19,7 @@ export const DEFAULT_STORE_MENU_ITEMS: Array<{
   openInNewTab: boolean;
 }> = [
   {
+    id: "menu_new_arrivals",
     label: "New Arrivals",
     href: "/collections/new-arrivals",
     sortOrder: 0,
@@ -25,6 +27,7 @@ export const DEFAULT_STORE_MENU_ITEMS: Array<{
     openInNewTab: false,
   },
   {
+    id: "menu_mens",
     label: "Men's",
     href: "/collections/mens",
     sortOrder: 1,
@@ -32,6 +35,7 @@ export const DEFAULT_STORE_MENU_ITEMS: Array<{
     openInNewTab: false,
   },
   {
+    id: "menu_womens",
     label: "Women's",
     href: "/collections/womens",
     sortOrder: 2,
@@ -39,6 +43,7 @@ export const DEFAULT_STORE_MENU_ITEMS: Array<{
     openInNewTab: false,
   },
   {
+    id: "menu_collections",
     label: "Collections",
     href: "/collections",
     sortOrder: 3,
@@ -46,6 +51,7 @@ export const DEFAULT_STORE_MENU_ITEMS: Array<{
     openInNewTab: false,
   },
   {
+    id: "menu_catalog",
     label: "Catalog",
     href: "/catalog",
     sortOrder: 4,
@@ -53,6 +59,7 @@ export const DEFAULT_STORE_MENU_ITEMS: Array<{
     openInNewTab: false,
   },
   {
+    id: "menu_portal",
     label: "Portal",
     href: "/account",
     sortOrder: 5,
@@ -180,10 +187,17 @@ export async function ensureStoreMenuInitialized(): Promise<void> {
 
     if (count === 0 && initLog === 0) {
       for (const item of DEFAULT_STORE_MENU_ITEMS) {
-        await prisma.storeMenuItem.create({ data: item });
+        await prisma.storeMenuItem.upsert({
+          where: { id: item.id },
+          update: {},
+          create: item,
+        });
       }
-      await prisma.auditLog.create({
-        data: {
+      await prisma.auditLog.upsert({
+        where: { id: "audit_store_menu_init" },
+        update: {},
+        create: {
+          id: "audit_store_menu_init",
           actorEmail: "system@zkart.global",
           actorRole: "org:admin",
           action: "store_menu:init",
