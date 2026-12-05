@@ -199,6 +199,21 @@ CREATE TABLE IF NOT EXISTS "StoreMenuItem" (
   "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" DATETIME NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS "PaymentGatewayConfig" (
+  "id" TEXT NOT NULL PRIMARY KEY DEFAULT 'razorpay',
+  "enabled" BOOLEAN NOT NULL DEFAULT true,
+  "mode" TEXT NOT NULL DEFAULT 'test',
+  "keyId" TEXT NOT NULL DEFAULT '',
+  "keySecret" TEXT NOT NULL DEFAULT '',
+  "webhookSecret" TEXT NOT NULL DEFAULT '',
+  "merchantName" TEXT NOT NULL DEFAULT 'Zkart',
+  "themeColor" TEXT NOT NULL DEFAULT '#2563eb',
+  "enableCard" BOOLEAN NOT NULL DEFAULT true,
+  "enableUpi" BOOLEAN NOT NULL DEFAULT true,
+  "enableCod" BOOLEAN NOT NULL DEFAULT true,
+  "updatedAt" DATETIME NOT NULL
+);
 `;
 
 function resolveSqliteUrl(): string {
@@ -267,6 +282,20 @@ function ensureSqliteSchema(url: string): void {
         "isVisible" BOOLEAN NOT NULL DEFAULT true,
         "openInNewTab" BOOLEAN NOT NULL DEFAULT false,
         "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" DATETIME NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS "PaymentGatewayConfig" (
+        "id" TEXT NOT NULL PRIMARY KEY DEFAULT 'razorpay',
+        "enabled" BOOLEAN NOT NULL DEFAULT true,
+        "mode" TEXT NOT NULL DEFAULT 'test',
+        "keyId" TEXT NOT NULL DEFAULT '',
+        "keySecret" TEXT NOT NULL DEFAULT '',
+        "webhookSecret" TEXT NOT NULL DEFAULT '',
+        "merchantName" TEXT NOT NULL DEFAULT 'Zkart',
+        "themeColor" TEXT NOT NULL DEFAULT '#2563eb',
+        "enableCard" BOOLEAN NOT NULL DEFAULT true,
+        "enableUpi" BOOLEAN NOT NULL DEFAULT true,
+        "enableCod" BOOLEAN NOT NULL DEFAULT true,
         "updatedAt" DATETIME NOT NULL
       );
     `);

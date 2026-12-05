@@ -23,6 +23,7 @@ export type AdminPermission =
   | "inventory:write"
   | "ledger:read"
   | "integrations:read"
+  | "integrations:write"
   | "audit:read";
 
 export const ADMIN_ROLES: AdminRole[] = [
@@ -45,6 +46,7 @@ export const ROLE_PERMISSIONS: Record<AdminRole, AdminPermission[]> = {
     "inventory:write",
     "ledger:read",
     "integrations:read",
+    "integrations:write",
     "audit:read",
   ],
   "org:merchandiser": [
@@ -65,6 +67,7 @@ export const ROLE_PERMISSIONS: Record<AdminRole, AdminPermission[]> = {
     "orders:read",
     "ledger:read",
     "integrations:read",
+    "integrations:write",
     "audit:read",
   ],
   "org:support": ["analytics:read", "orders:read", "audit:read"],

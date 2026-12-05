@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -71,6 +71,45 @@ export default function CheckoutPage() {
   const [cardExpiry, setCardExpiry] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [gatewayCfg, setGatewayCfg] = useState<{
+    razorpayConfigured: boolean;
+    mode: string;
+    merchantName: string;
+    themeColor: string;
+    enableCard: boolean;
+    enableUpi: boolean;
+    enableCod: boolean;
+  }>({
+    razorpayConfigured: false,
+    mode: "test",
+    merchantName: "Zkart",
+    themeColor: "#2563eb",
+    enableCard: true,
+    enableUpi: true,
+    enableCod: true,
+  });
+
+  useEffect(() => {
+    fetch("/api/checkout/gateway-config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cfg) => {
+        if (!cfg) return;
+        setGatewayCfg(cfg);
+        setPaymentMethod((current) => {
+          if (current === "card" && !cfg.enableCard) {
+            return cfg.enableUpi ? "upi" : "cod";
+          }
+          if (current === "upi" && !cfg.enableUpi) {
+            return cfg.enableCard ? "card" : "cod";
+          }
+          if (current === "cod" && !cfg.enableCod) {
+            return cfg.enableCard ? "card" : "upi";
+          }
+          return current;
+        });
+      })
+      .catch(() => {});
+  }, []);
 
   const totalWeight = cart.reduce(
     (sum, item) => sum + item.weightGrams * item.quantity,
@@ -138,6 +177,8 @@ export default function CheckoutPage() {
         mode?: string;
         razorpayOrderId?: string;
         razorpayKeyId?: string;
+        merchantName?: string;
+        themeColor?: string;
         amountMinorUnits?: number;
         currency?: string;
       };
@@ -161,7 +202,7 @@ export default function CheckoutPage() {
             key: data.razorpayKeyId,
             amount: data.amountMinorUnits,
             currency: data.currency ?? region.currency,
-            name: "Zkart",
+            name: data.merchantName ?? gatewayCfg.merchantName ?? "Zkart",
             description: `Order ${data.orderNumber ?? ""}`,
             order_id: data.razorpayOrderId,
             prefill: {
@@ -169,7 +210,7 @@ export default function CheckoutPage() {
               email,
             },
             theme: {
-              color: "#2563eb",
+              color: data.themeColor ?? gatewayCfg.themeColor ?? "#2563eb",
             },
             modal: {
               ondismiss: () =>
@@ -348,8 +389,14 @@ export default function CheckoutPage() {
               3. Payment Method (Cards, UPI &amp; Cash on Delivery)
             </h2>
             <div className="space-y-3">
-              {(Object.entries(PAYMENT_ROUTES) as [PaymentMethodCode, typeof PAYMENT_ROUTES[PaymentMethodCode]][]).map(
-                ([code, route]) => {
+              {(Object.entries(PAYMENT_ROUTES) as [PaymentMethodCode, typeof PAYMENT_ROUTES[PaymentMethodCode]][])
+                .filter(([code]) => {
+                  if (code === "card") return gatewayCfg.enableCard;
+                  if (code === "upi") return gatewayCfg.enableUpi;
+                  if (code === "cod") return gatewayCfg.enableCod;
+                  return true;
+                })
+                .map(([code, route]) => {
                   const Icon =
                     code === "card"
                       ? CreditCard
@@ -390,40 +437,46 @@ export default function CheckoutPage() {
                       </label>
 
                       {selected && code === "card" && (
-                        <div className="grid gap-3 border-t border-[var(--border-hairline)] p-4 text-xs sm:grid-cols-2">
-                          <label className="space-y-1">
-                            <span className="font-medium text-[var(--ink-slate)]">
-                              Card number
-                            </span>
-                            <input
-                              required
-                              value={cardNumber}
-                              onChange={(e) => setCardNumber(e.target.value)}
-                              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 font-mono text-xs"
-                            />
-                          </label>
-                          <label className="space-y-1">
-                            <span className="font-medium text-[var(--ink-slate)]">
-                              Expiry (MM/YY)
-                            </span>
-                            <input
-                              required
-                              value={cardExpiry}
-                              onChange={(e) => setCardExpiry(e.target.value)}
-                              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 font-mono text-xs"
-                            />
-                          </label>
-                        </div>
+                        gatewayCfg.razorpayConfigured ? (
+                          <div className="border-t border-[var(--border-hairline)] p-4 text-xs text-[var(--ink-slate)]">
+                            Card details (Visa, Mastercard, RuPay, Amex) will be securely collected inside the <strong className="text-[var(--ink-carbon)]">Razorpay Checkout ({gatewayCfg.mode.toUpperCase()})</strong> window when you submit.
+                          </div>
+                        ) : (
+                          <div className="grid gap-3 border-t border-[var(--border-hairline)] p-4 text-xs sm:grid-cols-2">
+                            <label className="space-y-1">
+                              <span className="font-medium text-[var(--ink-slate)]">
+                                Card number
+                              </span>
+                              <input
+                                required
+                                value={cardNumber}
+                                onChange={(e) => setCardNumber(e.target.value)}
+                                className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 font-mono text-xs"
+                              />
+                            </label>
+                            <label className="space-y-1">
+                              <span className="font-medium text-[var(--ink-slate)]">
+                                Expiry (MM/YY)
+                              </span>
+                              <input
+                                required
+                                value={cardExpiry}
+                                onChange={(e) => setCardExpiry(e.target.value)}
+                                className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-2 font-mono text-xs"
+                              />
+                            </label>
+                          </div>
+                        )
                       )}
 
                       {selected && code === "upi" && (
                         <div className="space-y-2.5 border-t border-[var(--border-hairline)] p-4 text-xs">
                           <label className="block space-y-1">
                             <span className="font-medium text-[var(--ink-slate)]">
-                              UPI ID (Google Pay, PhonePe, Paytm, BHIM)
+                              UPI ID {gatewayCfg.razorpayConfigured ? "(Optional — or scan QR in Razorpay modal)" : "(Google Pay, PhonePe, Paytm, BHIM)"}
                             </span>
                             <input
-                              required
+                              required={!gatewayCfg.razorpayConfigured}
                               placeholder="yourname@okicici"
                               value={upiId}
                               onChange={(e) => setUpiId(e.target.value)}

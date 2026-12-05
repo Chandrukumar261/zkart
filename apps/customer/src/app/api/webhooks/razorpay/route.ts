@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@zkart/core/prisma";
-import { verifyRazorpayWebhookSignature } from "@zkart/core/payment-gateway";
+import {
+  getRazorpayConfig,
+  verifyRazorpayWebhookSignature,
+} from "@zkart/core/payment-gateway";
 
 interface RazorpayWebhookPayload {
   event?: string;
@@ -16,7 +19,8 @@ interface RazorpayWebhookPayload {
 }
 
 export async function POST(request: Request) {
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
+  const rzpConfig = await getRazorpayConfig();
+  const webhookSecret = rzpConfig.webhookSecret.trim();
   if (!webhookSecret) {
     return NextResponse.json(
       { error: "Razorpay webhook secret is not configured." },

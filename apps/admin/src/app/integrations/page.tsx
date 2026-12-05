@@ -1,7 +1,12 @@
 import { prisma } from "@zkart/core/prisma";
-import { isRazorpayConfigured } from "@zkart/core/payment-gateway";
-import { requireAdminPage, ROLE_PERMISSIONS } from "@/lib/admin-auth";
+import { getPublicRazorpaySettings } from "@zkart/core/payment-gateway";
+import {
+  hasPermission,
+  requireAdminPage,
+  ROLE_PERMISSIONS,
+} from "@/lib/admin-auth";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { RazorpaySettingsClient } from "@/components/admin/razorpay-settings-client";
 import { WebhookReplayClient } from "@/components/admin/webhook-replay-client";
 
 export const dynamic = "force-dynamic";
@@ -9,13 +14,14 @@ export const dynamic = "force-dynamic";
 export default async function AdminIntegrationsPage() {
   const session = await requireAdminPage("integrations:read");
 
-  const [webhooks, auditLogs, users] = await Promise.all([
+  const [webhooks, auditLogs, users, rzpSettings] = await Promise.all([
     prisma.webhookEvent.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
     prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
     prisma.user.findMany({ orderBy: { createdAt: "asc" } }),
+    getPublicRazorpaySettings(),
   ]);
 
-  const razorpayLive = isRazorpayConfigured();
+  const razorpayLive = rzpSettings.configured;
   const stripeLive = Boolean(process.env.STRIPE_SECRET_KEY?.trim());
 
   return (
@@ -43,7 +49,7 @@ export default async function AdminIntegrationsPage() {
                   : "bg-[var(--accent-cobalt)]/12 text-[var(--accent-cobalt)]"
               }`}
             >
-              {razorpayLive ? "Live Keys Active" : "Sandbox Ready"}
+              {razorpayLive ? `${rzpSettings.mode.toUpperCase()} Keys Active` : "Sandbox Ready"}
             </span>
           </div>
 
@@ -77,6 +83,14 @@ export default async function AdminIntegrationsPage() {
             </span>
           </div>
         </section>
+
+        <RazorpaySettingsClient
+          initialSettings={{
+            ...rzpSettings,
+            webhookUrl: "https://zkarts.in/api/webhooks/razorpay",
+          }}
+          canWrite={hasPermission(session, "integrations:write")}
+        />
 
         <section className="bg-card-gradient rounded-xl border border-[var(--border-hairline)] p-5 shadow-sm">
           <h2 className="font-display text-lg font-semibold">

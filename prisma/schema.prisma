@@ -173,3 +173,18 @@ model StoreMenuItem {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+model PaymentGatewayConfig {
+  id            String   @id @default("razorpay")
+  enabled       Boolean  @default(true)
+  mode          String   @default("test")
+  keyId         String   @default("")
+  keySecret     String   @default("")
+  webhookSecret String   @default("")
+  merchantName  String   @default("Zkart")
+  themeColor    String   @default("#2563eb")
+  enableCard    Boolean  @default(true)
+  enableUpi     Boolean  @default(true)
+  enableCod     Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+}

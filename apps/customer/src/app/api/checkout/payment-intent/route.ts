@@ -7,7 +7,10 @@ import {
   computeCurrencyMinorUnits,
   type PaymentMethodCode,
 } from "@zkart/core/payments";
-import { createGatewayIntent } from "@zkart/core/payment-gateway";
+import {
+  createGatewayIntent,
+  getRazorpayConfig,
+} from "@zkart/core/payment-gateway";
 
 const CheckoutSchema = z.object({
   customerName: z.string().min(2),
@@ -55,7 +58,13 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
-  if (data.paymentMethod === "upi" && (!data.upiId || !data.upiId.includes("@"))) {
+  const rzpCfg = await getRazorpayConfig();
+  const isLiveRzp = Boolean(rzpCfg.enabled && rzpCfg.keyId && rzpCfg.keySecret);
+  if (
+    data.paymentMethod === "upi" &&
+    !isLiveRzp &&
+    (!data.upiId || !data.upiId.includes("@"))
+  ) {
     return NextResponse.json(
       { error: "Enter a valid UPI ID (for example, name@okicici)." },
       { status: 400 },
@@ -77,14 +86,22 @@ export async function POST(request: Request) {
   const currencyMinorUnits = computeCurrencyMinorUnits(totalUsdCents, region);
 
   const orderNumber = `ZKT-2026-${Math.floor(1100 + Math.random() * 8800)}`;
-  const gatewayResult = await createGatewayIntent({
-    orderNumber,
-    amountMinorUnits: currencyMinorUnits,
-    currency: data.currency,
-    method: data.paymentMethod as PaymentMethodCode,
-    idempotencyKey: data.idempotencyKey,
-    upiId: data.upiId,
-  });
+  let gatewayResult;
+  try {
+    gatewayResult = await createGatewayIntent({
+      orderNumber,
+      amountMinorUnits: currencyMinorUnits,
+      currency: data.currency,
+      method: data.paymentMethod as PaymentMethodCode,
+      idempotencyKey: data.idempotencyKey,
+      upiId: data.upiId,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Payment gateway error." },
+      { status: 400 },
+    );
+  }
 
   const trackingNumber = `${data.shippingCarrier.startsWith("DHL") ? "DHL" : "FDX"}-${Math.floor(
     1000000000 + Math.random() * 8999999999,
@@ -190,6 +207,8 @@ export async function POST(request: Request) {
     mode: gatewayResult.mode,
     razorpayOrderId: gatewayResult.razorpayOrderId,
     razorpayKeyId: gatewayResult.razorpayKeyId,
+    merchantName: gatewayResult.merchantName,
+    themeColor: gatewayResult.themeColor,
     amountMinorUnits: gatewayResult.amountMinorUnits,
     currency: gatewayResult.currency ?? data.currency,
   });

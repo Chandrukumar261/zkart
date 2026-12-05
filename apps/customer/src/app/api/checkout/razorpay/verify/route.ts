@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@zkart/core/prisma";
-import { verifyRazorpayPaymentSignature } from "@zkart/core/payment-gateway";
+import {
+  getRazorpayConfig,
+  verifyRazorpayPaymentSignature,
+} from "@zkart/core/payment-gateway";
 
 const VerifySchema = z.object({
   orderNumber: z.string().min(4),
@@ -27,10 +30,12 @@ export async function POST(request: Request) {
     razorpay_signature,
   } = parsed.data;
 
+  const rzpConfig = await getRazorpayConfig();
   const valid = verifyRazorpayPaymentSignature({
     orderId: razorpay_order_id,
     paymentId: razorpay_payment_id,
     signature: razorpay_signature,
+    secret: rzpConfig.keySecret,
   });
 
   if (!valid) {
