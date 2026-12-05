@@ -3,7 +3,7 @@ import Link from "next/link";
 export function SiteFooter() {
   return (
     <footer className="mt-20 border-t border-[var(--border-hairline)] bg-[var(--surface-card)]/80 backdrop-blur-sm">
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 text-sm sm:px-8 md:grid-cols-4">
+      <div className="zkart-container grid gap-8 py-12 text-sm sm:grid-cols-2 md:grid-cols-4">
         <div className="space-y-2">
           <p className="text-brand-gradient font-display text-lg font-bold">
             Zkart Global

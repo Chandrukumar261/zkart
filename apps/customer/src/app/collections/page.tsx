@@ -43,7 +43,7 @@ export default async function CollectionsDirectoryPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+    <div className="zkart-container py-6 sm:py-10">
       <div className="bg-hero-gradient rounded-2xl p-8 text-white shadow-xl">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-indigo-100">
           <Sparkles className="h-3.5 w-3.5" />

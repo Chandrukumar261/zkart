@@ -79,9 +79,9 @@ export function CatalogBrowser({
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+    <div className="zkart-container py-6 sm:py-8 2xl:py-10">
       <div
-        className={`rounded-2xl bg-gradient-to-br ${bannerGradient} p-7 text-white shadow-lg`}
+        className={`rounded-2xl bg-gradient-to-br ${bannerGradient} p-5 text-white shadow-lg sm:p-7`}
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -177,14 +177,14 @@ export function CatalogBrowser({
               <span>In stock at {region.defaultHub}</span>
             </label>
 
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-slate)]" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search title, SKU, or HS code"
-                className="w-64 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1.5 pl-8 pr-3 text-xs text-[var(--ink-carbon)]"
+                className="w-full rounded-md border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1.5 pl-8 pr-3 text-xs text-[var(--ink-carbon)] sm:w-64 2xl:w-80"
               />
             </div>
           </div>
@@ -220,7 +220,7 @@ export function CatalogBrowser({
           )}
         </div>
       ) : viewMode === "grid" ? (
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {filtered.map((product) => {
             const finish = product.threeD.finishes[0];
             const stock = product.stockByHub[region.defaultHub] ?? 0;
@@ -258,7 +258,7 @@ export function CatalogBrowser({
                       <img
                         src={product.images[0]}
                         alt={product.title}
-                        className="h-56 w-full object-cover transition-transform duration-300 hover:scale-105"
+                        className="h-52 w-full object-cover transition-transform duration-300 hover:scale-105 sm:h-60 2xl:h-68"
                       />
                     </Link>
                   ) : (

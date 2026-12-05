@@ -67,7 +67,7 @@ export function ProductDetailStudio({ product }: { product: ProductDTO }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+    <div className="zkart-container py-6 sm:py-10">
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-[var(--ink-slate)]">
         <Link href="/catalog" className="hover:text-[var(--ink-carbon)]">
           Catalog
@@ -116,7 +116,7 @@ export function ProductDetailStudio({ product }: { product: ProductDTO }) {
                 <img
                   src={product.images[activeImageIdx] ?? product.images[0]}
                   alt={product.title}
-                  className="h-[420px] w-full object-contain p-2"
+                  className="h-[300px] w-full object-contain p-2 sm:h-[420px] xl:h-[520px] 2xl:h-[620px]"
                 />
               </div>
               {product.images.length > 1 && (

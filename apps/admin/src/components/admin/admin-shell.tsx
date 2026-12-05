@@ -21,6 +21,7 @@ import {
   Users,
   Warehouse,
   Webhook,
+  X,
 } from "lucide-react";
 import { ThemeModeSwitcher } from "@zkart/core/theme-mode";
 import type { AdminPermission, AdminRole } from "@/lib/admin-auth";
@@ -82,6 +83,7 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -138,11 +140,21 @@ export function AdminShell({
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-6 py-4 sm:px-10">
-          <div className="flex items-center gap-8 xl:gap-10">
+        <div className="zkart-container flex items-center justify-between gap-3 py-3 sm:gap-6 sm:py-4">
+          <div className="flex items-center gap-3 sm:gap-8 xl:gap-10">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle admin mobile menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--ink-carbon)] hover:bg-[var(--surface-stone)] lg:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
             <Link
               href="/"
-              className="inline-flex shrink-0 items-center gap-2.5 font-display text-xl font-bold tracking-tight"
+              className="inline-flex shrink-0 items-center gap-2 font-display text-lg font-bold tracking-tight sm:gap-2.5 sm:text-xl"
             >
               <span className="bg-brand-gradient flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white shadow-sm">
                 Z
@@ -253,8 +265,39 @@ export function AdminShell({
           </div>
         </div>
 
-        <div className="bg-hero-gradient px-6 py-2.5 text-xs text-white/90 sm:px-10">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile admin navigation"
+            className="border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3 lg:hidden"
+          >
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {visibleLinks.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  pathname === item.href ||
+                  (item.href !== "/" && pathname.startsWith(item.href));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                      active
+                        ? "bg-brand-gradient text-white shadow-sm"
+                        : "border border-[var(--border-hairline)] bg-[var(--surface-stone)]/50 text-[var(--ink-carbon)]"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        )}
+
+        <div className="bg-hero-gradient py-2 text-[11px] text-white/90 sm:py-2.5 sm:text-xs">
+          <div className="zkart-container flex flex-wrap items-center justify-between gap-4">
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
               Zkart CRM · <strong className="text-white">{staffEmail}</strong>
@@ -267,17 +310,17 @@ export function AdminShell({
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-        <div className="bg-hero-gradient rounded-2xl p-7 text-white shadow-lg">
+      <div className="zkart-container py-6 sm:py-10">
+        <div className="bg-hero-gradient rounded-2xl p-5 text-white shadow-lg sm:p-7">
           <p className="text-xs font-medium text-indigo-200">Zkart CRM</p>
-          <h1 className="mt-1 font-display text-3xl font-bold text-white">
+          <h1 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl 2xl:text-4xl">
             {title}
           </h1>
-          <p className="mt-1 text-sm text-slate-200">{subtitle}</p>
+          <p className="mt-1 text-xs text-slate-200 sm:text-sm">{subtitle}</p>
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          <aside className="lg:col-span-3">
+        <div className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
+          <aside className="hidden lg:col-span-3 lg:block 2xl:col-span-2">
             <nav aria-label="Admin portal navigation" className="space-y-1">
               {visibleLinks.map((item) => {
                 const Icon = item.icon;
@@ -318,7 +361,7 @@ export function AdminShell({
             </div>
           </aside>
 
-          <main id="admin-main" className="lg:col-span-9">
+          <main id="admin-main" className="min-w-0 lg:col-span-9 2xl:col-span-10">
             {children}
           </main>
         </div>

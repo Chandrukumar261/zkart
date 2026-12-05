@@ -98,12 +98,16 @@ export function Product3DViewer({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
     } catch {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -120,6 +124,7 @@ export function Product3DViewer({
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
     keyLight.position.set(4, 6, 4);
     keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
     scene.add(keyLight);
 
     const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.65);
@@ -153,9 +158,15 @@ export function Product3DViewer({
       const h = container.clientHeight || 480;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
       renderer.setSize(w, h);
     };
     window.addEventListener("resize", handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => handleResize())
+        : null;
+    resizeObserver?.observe(container);
 
     let rafId = 0;
     let frameCounter = 0;
@@ -189,6 +200,7 @@ export function Product3DViewer({
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", handleResize);
+      resizeObserver?.disconnect();
       controls.dispose();
       floorGeo.dispose();
       floorMat.dispose();
@@ -337,10 +349,10 @@ export function Product3DViewer({
     <div
       className={`relative overflow-hidden rounded-lg border border-[var(--border-hairline)] transition-colors ${stageClass} ${
         isExpanded
-          ? "fixed inset-4 z-50 h-auto shadow-2xl"
+          ? "fixed inset-2 z-50 h-auto shadow-2xl sm:inset-6"
           : compact
-            ? "h-[340px]"
-            : "h-[520px] lg:h-[600px]"
+            ? "h-[240px] sm:h-[300px] xl:h-[340px]"
+            : "h-[340px] sm:h-[480px] lg:h-[580px] 2xl:h-[680px]"
       }`}
     >
       <div

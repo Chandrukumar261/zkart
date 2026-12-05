@@ -31,18 +31,18 @@ export function AccountShell({
   const pathname = usePathname();
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-      <div className="bg-hero-gradient rounded-2xl p-7 text-white shadow-lg">
+    <div className="zkart-container py-6 sm:py-10">
+      <div className="bg-hero-gradient rounded-2xl p-5 text-white shadow-lg sm:p-7">
         <p className="text-xs font-medium text-indigo-200">Customer Portal</p>
-        <h1 className="mt-1 font-display text-3xl font-bold text-white">
+        <h1 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl 2xl:text-4xl">
           {title}
         </h1>
-        <p className="mt-1 text-sm text-slate-200">{subtitle}</p>
+        <p className="mt-1 text-xs text-slate-200 sm:text-sm">{subtitle}</p>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-12">
-        <aside className="lg:col-span-3">
-          <nav aria-label="Customer portal navigation" className="space-y-1">
+      <div className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
+        <aside className="lg:col-span-3 2xl:col-span-2">
+          <nav aria-label="Customer portal navigation" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-1 lg:space-y-1">
             {ACCOUNT_LINKS.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;

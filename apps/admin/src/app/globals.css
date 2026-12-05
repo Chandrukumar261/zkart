@@ -47,8 +47,50 @@ body {
   color: var(--ink-carbon);
   font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
   transition: background-color 180ms ease, color 180ms ease;
+}
+
+.zkart-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .zkart-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .zkart-container {
+    padding-inline: 2.5rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .zkart-container {
+    max-width: 1760px;
+    padding-inline: 3rem;
+  }
+}
+
+@media (min-width: 2400px) {
+  .zkart-container {
+    max-width: 2040px;
+  }
+}
+
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 .bg-brand-gradient {

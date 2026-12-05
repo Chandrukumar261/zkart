@@ -277,7 +277,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+    <div className="zkart-container py-6 sm:py-10">
       <div className="border-b border-[var(--border-hairline)] pb-5">
         <h1 className="font-display text-3xl font-bold text-[var(--ink-carbon)]">
           Checkout

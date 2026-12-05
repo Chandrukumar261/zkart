@@ -16,8 +16,8 @@ export function HomeShowcase({ products }: { products: ProductDTO[] }) {
 
   if (!heroProduct) {
     return (
-      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
-        <section className="bg-hero-gradient rounded-2xl border border-white/10 p-10 text-white shadow-xl sm:p-14">
+      <div className="zkart-container py-8 sm:py-12">
+        <section className="bg-hero-gradient rounded-2xl border border-white/10 p-6 text-white shadow-xl sm:p-10 2xl:p-14">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-indigo-100">
             <Sparkles className="h-3.5 w-3.5" />
             Zkart Live Storefront
@@ -99,9 +99,9 @@ export function HomeShowcase({ products }: { products: ProductDTO[] }) {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-      <section className="bg-hero-gradient relative overflow-hidden rounded-2xl border border-white/10 p-6 text-white shadow-xl sm:p-10">
-        <div className="grid items-center gap-8 lg:grid-cols-12">
+    <div className="zkart-container py-6 sm:py-8 2xl:py-10">
+      <section className="bg-hero-gradient relative overflow-hidden rounded-2xl border border-white/10 p-5 text-white shadow-xl sm:p-8 2xl:p-12">
+        <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
             {heroProduct.images?.[0] ? (
               <div className="overflow-hidden rounded-xl border border-white/15 bg-black/20">
@@ -109,7 +109,7 @@ export function HomeShowcase({ products }: { products: ProductDTO[] }) {
                 <img
                   src={heroProduct.images[0]}
                   alt={heroProduct.title}
-                  className="h-80 w-full object-cover sm:h-96"
+                  className="h-64 w-full object-cover sm:h-80 lg:h-96 2xl:h-[460px]"
                 />
               </div>
             ) : (
@@ -264,7 +264,7 @@ export function HomeShowcase({ products }: { products: ProductDTO[] }) {
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 sm:mt-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {products.map((product) => {
             const defaultFinish = product.threeD.finishes[0];
             const hubStock = product.stockByHub[region.defaultHub] ?? 0;
@@ -305,7 +305,7 @@ export function HomeShowcase({ products }: { products: ProductDTO[] }) {
                       <img
                         src={product.images[0]}
                         alt={product.title}
-                        className="h-56 w-full object-cover transition-transform duration-300 hover:scale-105"
+                        className="h-52 w-full object-cover transition-transform duration-300 hover:scale-105 sm:h-60 2xl:h-68"
                       />
                     </Link>
                   ) : (

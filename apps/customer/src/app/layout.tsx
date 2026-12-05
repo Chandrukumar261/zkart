@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthWrapper } from "@/components/providers/auth-wrapper";
@@ -30,6 +30,17 @@ export const metadata: Metadata = {
   title: "Zkart — Global 3D E-Commerce Platform",
   description:
     "Worldwide 3D product commerce with interactive PBR configurators, Customer Portal, Admin OMS, and multi-gateway checkout.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#090b12" },
+  ],
 };
 
 export default async function RootLayout({

@@ -8,12 +8,14 @@ import {
   ChevronDown,
   Globe,
   MapPin,
+  Menu,
   Package,
   Palette,
   Settings,
   ShoppingBag,
   Sparkles,
   User,
+  X,
 } from "lucide-react";
 import { useCommerce } from "@/components/providers/commerce-provider";
 import type { StoreMenuItemDTO } from "@zkart/core/catalog-types";
@@ -29,6 +31,7 @@ export function SiteHeader({
   const pathname = usePathname();
   const { locale, region, strings, setLocale, bagCount } = useCommerce();
   const [bagOpen, setBagOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -137,11 +140,21 @@ export function SiteHeader({
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-6 py-4 sm:px-10">
-          <div className="flex items-center gap-8 xl:gap-12">
+        <div className="zkart-container flex items-center justify-between gap-3 py-3 sm:gap-6 sm:py-4">
+          <div className="flex items-center gap-3 sm:gap-8 xl:gap-12">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle mobile navigation menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--ink-carbon)] hover:bg-[var(--surface-stone)] lg:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
             <Link
               href="/"
-              className="inline-flex shrink-0 items-center gap-2.5 font-display text-xl font-bold tracking-tight"
+              className="inline-flex shrink-0 items-center gap-2 font-display text-lg font-bold tracking-tight sm:gap-2.5 sm:text-xl"
             >
               <span className="bg-brand-gradient flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white shadow-sm">
                 Z
@@ -302,26 +315,48 @@ export function SiteHeader({
           </div>
         </div>
 
-        <div className="bg-hero-gradient px-6 py-2.5 text-xs text-white/90 sm:px-10">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
-              Shipping to <strong className="text-white">{region.country}</strong> from hub{" "}
-              <strong className="text-white">{region.defaultHub}</strong> · {region.taxLabel}
-            </span>
-            <div className="flex flex-wrap items-center gap-5 lg:hidden">
-              {navItems.map((item) => (
-                <Link
-                  key={item.id ?? item.href}
-                  href={item.href}
-                  target={item.openInNewTab ? "_blank" : undefined}
-                  rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                  className="whitespace-nowrap text-xs font-bold tracking-wide text-white hover:underline"
-                >
-                  {item.label}
-                </Link>
-              ))}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile customer navigation"
+            className="border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3 lg:hidden"
+          >
+            <div className="grid grid-cols-2 gap-2">
+              {navItems.map((item) => {
+                const active =
+                  pathname === item.href ||
+                  (item.href !== "/" &&
+                    item.href !== "/collections" &&
+                    pathname.startsWith(item.href));
+                return (
+                  <Link
+                    key={item.id ?? item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    target={item.openInNewTab ? "_blank" : undefined}
+                    rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                    className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
+                      active
+                        ? "bg-brand-gradient text-white shadow-sm"
+                        : "border border-[var(--border-hairline)] bg-[var(--surface-stone)]/50 text-[var(--ink-carbon)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </div>
+          </nav>
+        )}
+
+        <div className="bg-hero-gradient py-2 text-[11px] text-white/90 sm:py-2.5 sm:text-xs">
+          <div className="zkart-container flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-300" />
+              <span>
+                Shipping to <strong className="text-white">{region.country}</strong> from{" "}
+                <strong className="text-white">{region.defaultHub}</strong> · {region.taxLabel}
+              </span>
+            </span>
           </div>
         </div>
       </header>

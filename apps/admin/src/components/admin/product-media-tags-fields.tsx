@@ -34,7 +34,7 @@ async function compressImageFile(file: File): Promise<string> {
       const img = new window.Image();
       img.onerror = () => resolve(dataUrl);
       img.onload = () => {
-        const maxDim = 1080;
+        const maxDim = 1600;
         let { width, height } = img;
         if (width > maxDim || height > maxDim) {
           const ratio = Math.min(maxDim / width, maxDim / height);
@@ -49,9 +49,18 @@ async function compressImageFile(file: File): Promise<string> {
           resolve(dataUrl);
           return;
         }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, width, height);
-        const compressed = canvas.toDataURL("image/webp", 0.82);
-        resolve(compressed.startsWith("data:image/") ? compressed : canvas.toDataURL("image/jpeg", 0.82));
+        let compressed = canvas.toDataURL("image/webp", 0.88);
+        if (!compressed.startsWith("data:image/")) {
+          compressed = canvas.toDataURL("image/jpeg", 0.86);
+        }
+        if (compressed.length > 480000) {
+          const smaller = canvas.toDataURL("image/webp", 0.76);
+          if (smaller.startsWith("data:image/")) compressed = smaller;
+        }
+        resolve(compressed);
       };
       img.src = dataUrl;
     };
